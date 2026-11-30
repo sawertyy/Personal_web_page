@@ -65,9 +65,9 @@ const I18N = {
       {
         id: 'research', type: 'project', typeLabel: 'Research & Awards', typeIcon: 'fas fa-file-alt', accentGradient: 'linear-gradient(135deg, #1e40af, #3b82f6)', title: 'Publications & Awards',
         overlayDesc: 'Published research & academic achievements', statLabels: { publications: 'Publications', awards: 'Awards' },
-        tableRows: [['Publications', '3 SCI + 1 Core'], ['Accepted', '1 SCI · not online'], ['Awards', '10+ provincial/national'], ['Scholarship', 'National']],
+        tableRows: [['Publications', '3 SCI + 1 Core'], ['Awards', '10+ provincial/national'], ['Scholarship', 'National']],
         items: [
-          { badge: 'SCI · First Author', badgeType: 'sci', status: 'Accepted · Not yet online', title: 'Controlling for Confounding Effects in Spatial Flow Analysis with Partial and Full Conditional FlowLISA Methods', meta: 'Hu, J.; Tao, R. — International Journal of Geographical Information Science · Accepted 2026', desc: 'Accepted for publication and currently in production. The article has a DOI, but has not yet been published online on Taylor & Francis Online.', link: 'https://doi.org/10.1080/13658816.2026.2718487', images: [], tags: ['Geographical Information Science', 'Accepted', 'DOI'] },
+          { badge: 'SCI · First Author', badgeType: 'sci', status: 'Published online', title: 'Controlling for Confounding Effects in Spatial Flow Analysis with Partial and Full Conditional FlowLISA Methods', meta: 'Hu, J.; Tao, R. — International Journal of Geographical Information Science · 7 September 2026', desc: 'Published online by Taylor & Francis.', link: 'https://doi.org/10.1080/13658816.2026.2718487', images: [], tags: ['Geographical Information Science', 'DOI'] },
           { badge: 'SCI Q2 · First Author', badgeType: 'sci', title: 'Research on Multi-Scenario Simulation of Urban Expansion for Beijing–Tianjin–Hebei Region Considering Multilevel Urban Flows', meta: 'Hu, J.; Liu, D.; Zheng, X. — Land · Nov 2024', desc: '', link: 'https://doi.org/10.3390/land13111830', images: ['images/paper-land-1.png', 'images/paper-land-2.png', 'images/paper-land-3.jpg'], tags: ['Urban Simulation', 'Cellular Automata', 'Multi-Scenario'] },
           { badge: 'SCI Q3 · Second Author', badgeType: 'sci', title: 'How New Quality Productive Forces Influenced the Urban-Rural Income Gap: Evidence from Prefectural Cities in China', meta: 'Zhang, C.; Hu, J.; Song, C.; Lu, Y. — EDS · 2025', desc: '', link: 'https://doi.org/10.1007/s10668-025-06929-3', images: ['images/paper-eds-1.webp', 'images/paper-eds-2.webp', 'images/paper-eds-3.webp', 'images/paper-eds-4.webp'], tags: ['Productive Forces', 'Urban-Rural Gap', 'Panel Data'] },
           { badge: 'Beijing First Prize', badgeType: 'award', title: 'China Undergraduate Mathematical Contest in Modeling', meta: 'Beijing First Prize · Top 8%', desc: 'Built a dual-objective replenishment and pricing model for fresh-supermarket vegetables, combining sales-pattern analysis, SARIMA demand forecasting, clustering, price elasticity, and multi-objective optimization to balance profit and customer demand.', link: null, images: ['images/cumcm-pearson-heatmap.png', 'images/cumcm-sales-distribution.png', 'images/cumcm-autocorrelation.png', 'images/cumcm-fitting-curve.png'], tags: ['Mathematical Modeling', 'SARIMA', 'Pricing Optimization'] },
@@ -90,9 +90,10 @@ const I18N = {
         ], tags: ['Melodic Bass', 'Chill House', 'Synthpop', 'Indie Pop', 'R&B']
       },
       {
-        id: 'now', type: 'now', typeLabel: 'Now', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: "What I'm Up To", meta: 'Last updated Jul 2026', desc: 'Recent questions I keep returning to while building AI products.',
+        id: 'now', type: 'now', typeLabel: 'Now', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: "What I'm Up To", meta: 'Last updated Nov 2026', desc: 'Recent questions I keep returning to while building AI products.',
         status: 'Currently: Studying at WHU & building AI product judgment', question: 'What are you up to lately?', activeText: 'Currently Active',
         nowItems: [
+          { label: 'Research', text: 'My first-author paper on spatial flow analysis was published online in the International Journal of Geographical Information Science on 7 September 2026.' },
           { label: 'Doing', text: 'Connecting model capabilities with real operational workflows — from review automation to CRM agents and collection assistants.' },
           { label: 'Thinking', text: 'How should AI products be evaluated: model capability benchmarks, user satisfaction, task completion, or business metrics?' },
           { label: 'Learning', text: 'Studying how AI Agents move from demos to production through permissions, uncertainty handling, human escalation, data quality, and measurable ROI.' }
@@ -106,7 +107,7 @@ const I18N = {
     hero: { scroll: 'scroll' },
     about: {
       greeting: 'Hi~，我是佳怡。',
-      intro: '浙江丽水人，MBTI 为 INTP。现在在 <strong>武汉大学</strong> 读研，研究方向为时空大数据与空间统计。本科专业是 GIS（地理信息科学），通俗来说就是计算机与地理的交叉学科。专业成绩位列前 5%，目前有两篇 SCI 一作论文，其中一篇已接收，正在等待正式上线；曾获得国家奖学金。<br><br>目前正在进行暑期实习，岗位方向是 AI 产品经理。过往实习经历主要围绕大模型提效等方面，Ask me anything！',
+      intro: '浙江丽水人，MBTI 为 INTP。现在在 <strong>武汉大学</strong> 读研，研究方向为时空大数据与空间统计。本科专业是 GIS（地理信息科学），通俗来说就是计算机与地理的交叉学科。专业成绩位列前 5%，已发表两篇 SCI 一作论文；曾获得国家奖学金。<br><br>目前正在进行暑期实习，岗位方向是 AI 产品经理。过往实习经历主要围绕大模型提效等方面，Ask me anything！',
       stats: ['段实习', '发表论文', '项奖项'],
       publicationsNum: '4',
       publicationsDetail: ['SCI 一区一作 × 1', 'SCI Q2 一作 × 1', 'SCI Q3 二作 × 1', '中文核心二作 × 1'],
@@ -127,8 +128,8 @@ const I18N = {
         { logo: 'images/%E7%99%BE%E8%9E%8D%E4%BA%91%E5%88%9B.png', company: 'BaiRong Cloud', role: 'AI 产品实习生', period: '2025.06 — 2025.09', desc: '面向海外金融客户落地 AI Agent 与外呼流程，将模型能力转化为客户经理可用的工作台和自动化助手。', tags: ['AI Agent', '企业服务', 'SaaS'] },
         { logo: 'images/%E6%98%93%E6%99%BA%E7%91%9E.png', company: 'Esri China', role: '产品运营实习生', period: '2024.07 — 2024.10', desc: '参与自然资源与台风天气场景的 GIS 产品展示，将空间数据能力转译为客户更容易理解的行业方案。', tags: ['GIS', '文档', '行业方案'] }
       ] },
-      { id: 'research', type: 'project', typeLabel: '研究与奖项', typeIcon: 'fas fa-file-alt', accentGradient: 'linear-gradient(135deg, #1e40af, #3b82f6)', title: '论文与奖项', overlayDesc: '发表研究、建模竞赛与学术积累', statLabels: { publications: '论文', awards: '展示的奖项' }, tableRows: [['论文', '3 SCI + 1 Core'], ['已接收', '1 SCI · 待上线'], ['奖项', '10+ 省级/国家级'], ['奖学金', '国家奖学金']], items: [
-        { badge: 'SCI · 一作', badgeType: 'sci', status: '已接收 · 待正式上线', title: 'Controlling for Confounding Effects in Spatial Flow Analysis with Partial and Full Conditional FlowLISA Methods', meta: 'Hu, J.; Tao, R. — International Journal of Geographical Information Science · Accepted 2026', desc: '论文已被接收，目前处于出版生产流程中。DOI 已生成，待 Taylor & Francis Online 正式上线。', link: 'https://doi.org/10.1080/13658816.2026.2718487', images: [], tags: ['地理信息科学', '已接收', 'DOI'] },
+      { id: 'research', type: 'project', typeLabel: '研究与奖项', typeIcon: 'fas fa-file-alt', accentGradient: 'linear-gradient(135deg, #1e40af, #3b82f6)', title: '论文与奖项', overlayDesc: '发表研究、建模竞赛与学术积累', statLabels: { publications: '论文', awards: '展示的奖项' }, tableRows: [['论文', '3 SCI + 1 Core'], ['奖项', '10+ 省级/国家级'], ['奖学金', '国家奖学金']], items: [
+        { badge: 'SCI · 一作', badgeType: 'sci', status: '已在线发表', title: 'Controlling for Confounding Effects in Spatial Flow Analysis with Partial and Full Conditional FlowLISA Methods', meta: 'Hu, J.; Tao, R. — International Journal of Geographical Information Science · 2026 年 9 月 7 日', desc: '论文已在 Taylor & Francis Online 正式发表。', link: 'https://doi.org/10.1080/13658816.2026.2718487', images: [], tags: ['地理信息科学', 'DOI'] },
         { badge: 'SCI Q2 · 一作', badgeType: 'sci', title: 'Research on Multi-Scenario Simulation of Urban Expansion for Beijing–Tianjin–Hebei Region Considering Multilevel Urban Flows', meta: 'Hu, J.; Liu, D.; Zheng, X. — Land · Nov 2024', desc: '', link: 'https://doi.org/10.3390/land13111830', images: ['images/paper-land-1.png', 'images/paper-land-2.png', 'images/paper-land-3.jpg'], tags: ['城市模拟', '元胞自动机', '多情景分析'] },
         { badge: 'SCI Q3 · 二作', badgeType: 'sci', title: 'How New Quality Productive Forces Influenced the Urban-Rural Income Gap: Evidence from Prefectural Cities in China', meta: 'Zhang, C.; Hu, J.; Song, C.; Lu, Y. — EDS · 2025', desc: '', link: 'https://doi.org/10.1007/s10668-025-06929-3', images: ['images/paper-eds-1.webp', 'images/paper-eds-2.webp', 'images/paper-eds-3.webp', 'images/paper-eds-4.webp'], tags: ['新质生产力', '城乡收入差距', '面板数据'] },
         { badge: '北京市一等奖', badgeType: 'award', title: '全国大学生数学建模竞赛', meta: '北京市一等奖 · Top 8%', desc: '针对生鲜商超蔬菜补货与定价问题，构建兼顾收益与需求满足的双目标模型，结合销售规律分析、SARIMA 预测、聚类、价格弹性与多目标优化。', link: null, images: ['images/cumcm-pearson-heatmap.png', 'images/cumcm-sales-distribution.png', 'images/cumcm-autocorrelation.png', 'images/cumcm-fitting-curve.png'], tags: ['数学建模', 'SARIMA', '定价优化'] },
@@ -141,8 +142,8 @@ const I18N = {
         { name: 'Staring Down Sunset', artist: 'Tinlicker ft. Nathan Nicholson', cover: 'music/Tinlicker%20-%20Staring%20Down%20Sunset%20ft.%20Nathan%20Nicholson.jpg', audioId: 'journey-audio-1', genre: 'Dream Pop' },
         { name: 'Saiko', artist: 'yeule', cover: 'music/yeule%20-%20Saiko.jpg', audioId: 'journey-audio-2', genre: 'Alternative Pop' }
       ], tags: ['Melodic Bass', 'Chill House', 'Synthpop', 'Indie Pop', 'R&B'] },
-      { id: 'now', type: 'now', typeLabel: '近况', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: '最近发生的事情', meta: '最近更新：2026 年 7 月', desc: '一些关于论文、实习和阶段感受的近况。', status: '京东AI产品经理实习中', question: '最近发生了什么？', activeText: '京东AI产品经理实习中', nowItems: [
-        { label: '论文', text: '一篇关于空间流分析的论文已被 International Journal of Geographical Information Science 接收，目前正在等待正式上线。' },
+      { id: 'now', type: 'now', typeLabel: '近况', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: '最近发生的事情', meta: '最近更新：2026 年 11 月', desc: '一些关于论文、实习和阶段感受的近况。', status: '京东AI产品经理实习中', question: '最近发生了什么？', activeText: '京东AI产品经理实习中', nowItems: [
+        { label: '论文', text: '我关于空间流分析的一作论文于 2026 年 9 月 7 日在 International Journal of Geographical Information Science 在线发表。' },
         { label: '实习', text: '五月开始在京东做 AI 产品经理实习，继续观察大模型如何进入真实业务流程，并和人的判断一起工作。' },
         { label: '感想', text: '最近越来越觉得，产品不是把能力堆上去，而是把复杂的系统整理成清晰、可靠、让人愿意使用的体验。' }
       ], tags: [] }
@@ -2238,7 +2239,7 @@ function initCardSwap() {
         '<p class="overlay-split-desc overlay-anim-item" style="margin-top:auto;font-size:0.75rem;color:var(--text-muted);">' + card.desc + '</p>' +
       '</div>';
 
-      var labelColors = { Doing: 'building', Reading: 'reading', Thinking: 'learning', Learning: 'reading', Listening: 'listening', '在做': 'building', '在想': 'learning', '在学': 'reading', '论文': 'learning', '实习': 'building', '感想': 'reading' };
+      var labelColors = { Doing: 'building', Reading: 'reading', Thinking: 'learning', Learning: 'reading', Research: 'learning', Listening: 'listening', '在做': 'building', '在想': 'learning', '在学': 'reading', '论文': 'learning', '实习': 'building', '感想': 'reading' };
       var chatLines = card.nowItems.map(function(item) {
         var colorClass = labelColors[item.label] || 'building';
         return '<div class="chat-bubble chat-answer overlay-anim-item">' +
