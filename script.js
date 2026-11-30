@@ -90,11 +90,11 @@ const I18N = {
         ], tags: ['Melodic Bass', 'Chill House', 'Synthpop', 'Indie Pop', 'R&B']
       },
       {
-        id: 'now', type: 'now', typeLabel: 'Now', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: "What I'm Up To", meta: 'Last updated Nov 2026', desc: 'Recent questions I keep returning to while building AI products.',
-        status: 'Exploring AI product manager roles through fall campus recruiting', question: 'What are you up to lately?', activeText: 'Exploring AI product roles',
+        id: 'now', type: 'now', typeLabel: 'Now', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: "What I'm Up To", meta: 'Last updated Nov 2026', desc: 'Notes on AI hardware, research, and what I might work on next.',
+        status: 'Exploring AI hardware and thinking about what to do next', question: 'What are you up to lately?', activeText: 'Exploring AI hardware',
         nowItems: [
+          { label: 'Doing', text: 'Looking at what AI hardware can do in everyday use, and which problems are worth working on next.' },
           { label: 'Research', text: 'My first-author paper on spatial flow analysis was published online in the International Journal of Geographical Information Science on 7 September 2026.' },
-          { label: 'Doing', text: 'Connecting model capabilities with real operational workflows — from review automation to CRM agents and collection assistants.' },
           { label: 'Thinking', text: 'How should AI products be evaluated: model capability benchmarks, user satisfaction, task completion, or business metrics?' },
           { label: 'Learning', text: 'Studying how AI Agents move from demos to production through permissions, uncertainty handling, human escalation, data quality, and measurable ROI.' }
         ], tags: []
@@ -142,7 +142,8 @@ const I18N = {
         { name: 'Staring Down Sunset', artist: 'Tinlicker ft. Nathan Nicholson', cover: 'music/Tinlicker%20-%20Staring%20Down%20Sunset%20ft.%20Nathan%20Nicholson.jpg', audioId: 'journey-audio-1', genre: 'Dream Pop' },
         { name: 'Saiko', artist: 'yeule', cover: 'music/yeule%20-%20Saiko.jpg', audioId: 'journey-audio-2', genre: 'Alternative Pop' }
       ], tags: ['Melodic Bass', 'Chill House', 'Synthpop', 'Indie Pop', 'R&B'] },
-      { id: 'now', type: 'now', typeLabel: '近况', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: '最近发生的事情', meta: '最近更新：2026 年 11 月', desc: '关于论文、秋招和近期思考的更新。', status: '正在看秋招的 AI 产品经理岗位', question: '最近发生了什么？', activeText: '正在看秋招的 AI 产品经理岗位', nowItems: [
+      { id: 'now', type: 'now', typeLabel: '近况', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: '最近发生的事情', meta: '最近更新：2026 年 11 月', desc: '关于 AI 硬件、论文和下一步方向的近况。', status: '在研究 AI 硬件，也在思考接下来想做什么', question: '最近发生了什么？', activeText: '在研究 AI 硬件，也在思考接下来想做什么', nowItems: [
+        { label: '在做', text: '在看 AI 硬件如何融入日常使用，也在想接下来有哪些问题值得做。' },
         { label: '论文', text: '我关于空间流分析的一作论文于 2026 年 9 月 7 日在 International Journal of Geographical Information Science 在线发表。' },
         { label: '实习', text: '在京东实习期间，我关注大模型如何进入真实业务流程，以及哪些环节需要结合人工判断。' },
         { label: '感想', text: '最近越来越觉得，产品不是把能力堆上去，而是把复杂的系统整理成清晰、可靠、让人愿意使用的体验。' }
