@@ -18,7 +18,7 @@ const I18N = {
     hero: { scroll: 'scroll' },
     about: {
       greeting: "Hi, I'm Jiayi!",
-      intro: 'A half-Lishui, half-Kunming native and a textbook INTP, currently pursuing my Master\'s degree at <strong>Wuhan University</strong>. I spend my days navigating the world of Spatiotemporal Big Data&mdash;essentially learning how to turn the world\'s messy footprints into meaningful stories. With a solid background in GIS and a GPA in the top 5%, I\'ve also earned an <strong>SCI first-authorship</strong> and the <strong>National Scholarship</strong>.',
+      intro: 'A half-Lishui, half-Kunming native and a textbook INTP, currently pursuing my Master\'s degree at <strong>Wuhan University</strong>. I spend my days navigating the world of Spatiotemporal Big Data&mdash;essentially learning how to turn the world\'s messy footprints into meaningful stories. With a solid background in GIS and a GPA in the top 5%, I\'ve also earned an <strong>SCI first-authorship</strong> and the <strong>National Scholarship</strong>.<br><br>I’m currently exploring AI product manager roles through fall campus recruiting. In my previous internships, I worked on using large language models to improve business workflows. Happy to connect!',
       stats: ['Internships', 'Publications', 'Awards'],
       publicationsNum: '4',
       publicationsDetail: ['SCI Q1 First Author × 1', 'SCI Q2 First Author × 1', 'SCI Q3 Second Author × 1', 'Chinese Core Second Author × 1'],
@@ -55,7 +55,7 @@ const I18N = {
         id: 'experience', type: 'experience', typeLabel: 'Experience', typeIcon: 'fas fa-briefcase', accentGradient: 'linear-gradient(135deg, #0f2b46, #1a4a7a)', title: 'Where I’ve Worked',
         overlayDesc: '5 product internships across AI, e-commerce, fintech & GIS', statLabel: 'Internships',
         items: [
-          { logo: 'images/%E4%BA%AC%E4%B8%9Clogo.png', company: 'JD.com', role: 'AI Product Intern', period: 'May 2026 — Present', desc: 'Working on AI-assisted operational products for collection, review, and human-in-the-loop workflows.', tags: ['AI Workflow', 'Human-in-the-loop', 'Operations'] },
+          { logo: 'images/%E4%BA%AC%E4%B8%9Clogo.png', company: 'JD.com', role: 'AI Product Intern', period: 'Started May 2026', desc: 'Worked on AI-assisted operational products for collection, review, and human-in-the-loop workflows.', tags: ['AI Workflow', 'Human-in-the-loop', 'Operations'] },
           { logo: 'images/%E7%99%BE%E5%BA%A6.svg', company: 'Baidu', role: 'AI Product Intern', period: 'Jan — May 2026', desc: 'Worked on Wenxin Yiyan Web, improving AI assistant engagement through dynamic greetings, demo cards, and model capability evaluation.', tags: ['LLM', 'AI Assistant', 'Evaluation'] },
           { logo: 'images/%E5%B0%8F%E7%BA%A2%E4%B9%A6.png', company: 'Xiaohongshu', role: 'E-commerce Product Intern', period: 'Sep — Dec 2025', desc: 'Designed LLM-powered search and product-card improvements to improve product discovery and conversion in e-commerce search.', tags: ['E-commerce', 'Search', 'Conversion'] },
           { logo: 'images/%E7%99%BE%E8%9E%8D%E4%BA%91%E5%88%9B.png', company: 'BaiRong Cloud', role: 'AI Product Intern', period: 'Jun — Sep 2025', desc: 'Launched AI Agent and AI outbound-call workflows for overseas financial clients, connecting model capabilities with frontline operations.', tags: ['AI Agent', 'Enterprise', 'SaaS'] },
@@ -91,7 +91,7 @@ const I18N = {
       },
       {
         id: 'now', type: 'now', typeLabel: 'Now', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: "What I'm Up To", meta: 'Last updated Nov 2026', desc: 'Recent questions I keep returning to while building AI products.',
-        status: 'Currently: Studying at WHU & building AI product judgment', question: 'What are you up to lately?', activeText: 'Currently Active',
+        status: 'Exploring AI product manager roles through fall campus recruiting', question: 'What are you up to lately?', activeText: 'Exploring AI product roles',
         nowItems: [
           { label: 'Research', text: 'My first-author paper on spatial flow analysis was published online in the International Journal of Geographical Information Science on 7 September 2026.' },
           { label: 'Doing', text: 'Connecting model capabilities with real operational workflows — from review automation to CRM agents and collection assistants.' },
@@ -107,7 +107,7 @@ const I18N = {
     hero: { scroll: 'scroll' },
     about: {
       greeting: 'Hi~，我是佳怡。',
-      intro: '浙江丽水人，MBTI 为 INTP。现在在 <strong>武汉大学</strong> 读研，研究方向为时空大数据与空间统计。本科专业是 GIS（地理信息科学），通俗来说就是计算机与地理的交叉学科。专业成绩位列前 5%，已发表两篇 SCI 一作论文；曾获得国家奖学金。<br><br>目前正在进行暑期实习，岗位方向是 AI 产品经理。过往实习经历主要围绕大模型提效等方面，Ask me anything！',
+      intro: '浙江丽水人，MBTI 为 INTP。现在在 <strong>武汉大学</strong> 读研，研究方向为时空大数据与空间统计。本科专业是 GIS（地理信息科学），通俗来说就是计算机与地理的交叉学科。专业成绩位列前 5%，已发表两篇 SCI 一作论文；曾获得国家奖学金。<br><br>目前在看秋招的 AI 产品经理岗位。过去的实习主要围绕如何用大模型提高业务效率，欢迎交流！',
       stats: ['段实习', '发表论文', '项奖项'],
       publicationsNum: '4',
       publicationsDetail: ['SCI 一区一作 × 1', 'SCI Q2 一作 × 1', 'SCI Q3 二作 × 1', '中文核心二作 × 1'],
@@ -122,7 +122,7 @@ const I18N = {
     typewriter: ['INTP', '武汉大学硕士在读', 'AI 产品实习生'],
     cards: [
       { id: 'experience', type: 'experience', typeLabel: '经历', typeIcon: 'fas fa-briefcase', accentGradient: 'linear-gradient(135deg, #0f2b46, #1a4a7a)', title: '实习经历', overlayDesc: '5 段产品实习，覆盖 AI、电商、金融科技与 GIS 场景', statLabel: '段实习', items: [
-        { logo: 'images/%E4%BA%AC%E4%B8%9Clogo.png', company: 'JD.com', role: 'AI 产品实习生', period: '2026.05 — 至今', desc: '围绕催收、审核与人机协同链路，设计 AI 辅助运营产品，将模型能力嵌入一线业务流程。', tags: ['AI 工作流', '人机协同', '运营效率'] },
+        { logo: 'images/%E4%BA%AC%E4%B8%9Clogo.png', company: 'JD.com', role: 'AI 产品实习生', period: '2026.05 开始', desc: '围绕催收、审核与人机协同链路，设计 AI 辅助运营产品，将模型能力嵌入一线业务流程。', tags: ['AI 工作流', '人机协同', '运营效率'] },
         { logo: 'images/%E7%99%BE%E5%BA%A6.svg', company: 'Baidu', role: 'AI 产品实习生', period: '2026.01 — 2026.05', desc: '参与文心一言 Web 端增长与体验优化，通过动态问候、Demo 卡片和模型能力评估，提升用户进入对话的意愿。', tags: ['LLM', 'AI 助手', '模型评估'] },
         { logo: 'images/%E5%B0%8F%E7%BA%A2%E4%B9%A6.png', company: 'Xiaohongshu', role: '电商产品实习生', period: '2025.09 — 2025.12', desc: '围绕电商搜索与商品卡片体验，设计 LLM 辅助的筛选词与导购链路，帮助用户更快找到合适商品。', tags: ['电商', '搜索', '转化'] },
         { logo: 'images/%E7%99%BE%E8%9E%8D%E4%BA%91%E5%88%9B.png', company: 'BaiRong Cloud', role: 'AI 产品实习生', period: '2025.06 — 2025.09', desc: '面向海外金融客户落地 AI Agent 与外呼流程，将模型能力转化为客户经理可用的工作台和自动化助手。', tags: ['AI Agent', '企业服务', 'SaaS'] },
@@ -142,9 +142,9 @@ const I18N = {
         { name: 'Staring Down Sunset', artist: 'Tinlicker ft. Nathan Nicholson', cover: 'music/Tinlicker%20-%20Staring%20Down%20Sunset%20ft.%20Nathan%20Nicholson.jpg', audioId: 'journey-audio-1', genre: 'Dream Pop' },
         { name: 'Saiko', artist: 'yeule', cover: 'music/yeule%20-%20Saiko.jpg', audioId: 'journey-audio-2', genre: 'Alternative Pop' }
       ], tags: ['Melodic Bass', 'Chill House', 'Synthpop', 'Indie Pop', 'R&B'] },
-      { id: 'now', type: 'now', typeLabel: '近况', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: '最近发生的事情', meta: '最近更新：2026 年 11 月', desc: '一些关于论文、实习和阶段感受的近况。', status: '京东AI产品经理实习中', question: '最近发生了什么？', activeText: '京东AI产品经理实习中', nowItems: [
+      { id: 'now', type: 'now', typeLabel: '近况', typeIcon: 'fas fa-clock', accentGradient: 'linear-gradient(135deg, #0369a1, #38bdf8)', title: '最近发生的事情', meta: '最近更新：2026 年 11 月', desc: '关于论文、秋招和近期思考的更新。', status: '正在看秋招的 AI 产品经理岗位', question: '最近发生了什么？', activeText: '正在看秋招的 AI 产品经理岗位', nowItems: [
         { label: '论文', text: '我关于空间流分析的一作论文于 2026 年 9 月 7 日在 International Journal of Geographical Information Science 在线发表。' },
-        { label: '实习', text: '五月开始在京东做 AI 产品经理实习，继续观察大模型如何进入真实业务流程，并和人的判断一起工作。' },
+        { label: '实习', text: '在京东实习期间，我关注大模型如何进入真实业务流程，以及哪些环节需要结合人工判断。' },
         { label: '感想', text: '最近越来越觉得，产品不是把能力堆上去，而是把复杂的系统整理成清晰、可靠、让人愿意使用的体验。' }
       ], tags: [] }
     ]
