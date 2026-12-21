@@ -277,7 +277,7 @@ window.addEventListener('keydown',e=>{
  if(cover.hidden){
   if(e.key!=='Escape'||e.repeat||e.target.isContentEditable||$('dialog[open]'))return;
   // Keep Escape local to editing, the photo viewer and interactive illustrations.
-  if(e.target.closest('input,textarea,select,#player,#pixelCard,#atlas canvas,#timeline,.tl-habits'))return;
+  if(e.target.closest('input,textarea,select,#player:not([hidden]),#pixelCard,#atlas canvas,#timeline,.tl-habits'))return;
   if($('#lens.on')){tl?.reset();return}
   e.preventDefault();
   navigate('#opening');
