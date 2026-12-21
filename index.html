@@ -1,230 +1,124 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light">
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jiayi Hu | AI Product Builder</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600;700;900&family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script>
-    (function() {
-      var saved = localStorage.getItem('theme');
-      if (saved) document.documentElement.setAttribute('data-theme', saved);
-    })();
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jiayi Hu’s personal index of AI products, spatial research, music and life.">
+<title>Jiayi Hu · Personal index</title>
+<link rel="stylesheet" href="styles.css?v=47f7458e11"><link rel="stylesheet" href="blueprint.css">
+<link rel="stylesheet" href="chrome.css">
+<link rel="stylesheet" href="music-motion.css">
+<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="case-studies.css">
+<link rel="icon" href="me.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('jiayi.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{document.documentElement.dataset.theme='light'}</script>
 </head>
 <body>
-  <!-- Liquid Ether Background Container -->
-  <div id="liquidEtherContainer"></div>
-
-  <!-- Navigation -->
-    <div class="nav-right">
-      <button class="language-toggle" id="languageToggle" aria-label="Switch language" type="button">
-        <span class="language-option" data-lang-option="en">EN</span>
-        <span class="language-option" data-lang-option="zh">中</span>
-      </button>
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme" type="button">
-        <span class="theme-option" data-theme-option="light">Light</span>
-        <span class="theme-option" data-theme-option="dark">Dark</span>
-      </button>
-    </div>
-    <nav class="navbar">
-    <div class="nav-links">
-      <a href="#home" class="active">Home</a>
-      <a href="#about">About</a>
-      <a href="#journey">Journey</a>
-      <a href="#contact">Contact</a>
-    </div>
-  </nav>
-
-  <!-- Scroll Container -->
-  <main class="snap-container" id="snapContainer">
-
-    <!-- Hero Section -->
-    <section id="home" class="snap-section hero">
-      <div class="hero-content">
-        <p class="hero-statement">Rationality builds the structure.<br>Sensitivity finds the beauty.</p>
-      </div>
-      <div class="hero-scroll-hint">
-        <span>scroll</span>
-        <div class="scroll-line"></div>
-      </div>
-    </section>
-
-    <!-- About Section — Bento Grid -->
-    <section id="about" class="snap-section about-section">
-      <div class="about-bento">
-
-        <!-- Photo card (col 1, spans 2 rows) -->
-        <div class="bento-card bento-photo">
-          <img src="profile.jpg" alt="Jiayi Hu" class="bento-photo-img">
-        </div>
-
-        <!-- Name + Intro card (col 2, row 1) -->
-        <div class="bento-card bento-intro">
-          <h2 class="bento-name-title">JIAYI HU</h2>
-          <p class="bento-typewriter"><span class="typewriter-text"></span><span class="typewriter-cursor">|</span></p>
-          <div class="bento-intro-divider"></div>
-          <p class="bento-intro-text"><strong>Hi, I'm Jiayi!</strong></p>
-          <p class="bento-intro-text">A half-Lishui, half-Kunming native and a textbook INTP, currently pursuing my Master's degree at <strong>Wuhan University</strong>. I spend my days navigating the world of Spatiotemporal Big Data&mdash;essentially learning how to turn the world's messy footprints into meaningful stories. With a solid background in GIS and a GPA in the top 5%, I've also earned an <strong>SCI first-authorship</strong> and the <strong>National Scholarship</strong>.</p>
-        </div>
-        <div class="bento-card bento-skills">
-          <div class="bento-stats-row">
-            <div class="bento-stat">
-              <span class="bento-stat-num">5</span>
-              <span class="bento-stat-label">Internships</span>
-            </div>
-            <div class="bento-stat">
-              <span class="bento-stat-num">4</span>
-              <span class="bento-stat-label">Publications</span>
-              <span class="bento-stat-tooltip" role="tooltip">SCI Q1 First Author × 1<br>SCI Q2 First Author × 1<br>SCI Q3 Second Author × 1<br>Chinese Core Second Author × 1</span>
-            </div>
-            <div class="bento-stat">
-              <span class="bento-stat-num">2</span>
-              <span class="bento-stat-label">Awards</span>
-            </div>
-          </div>
-          <div class="bento-intro-divider"></div>
-          <h3 class="bento-card-label">Skills</h3>
-          <div class="bento-skill-bars">
-            <div class="bento-skill"><span class="bento-skill-name">Python</span><div class="bento-skill-track"><div class="bento-skill-fill" data-level="85"></div></div></div>
-            <div class="bento-skill"><span class="bento-skill-name">SQL</span><div class="bento-skill-track"><div class="bento-skill-fill" data-level="80"></div></div></div>
-            <div class="bento-skill"><span class="bento-skill-name">Figma</span><div class="bento-skill-track"><div class="bento-skill-fill" data-level="75"></div></div></div>
-          </div>
-          <div class="bento-intro-divider"></div>
-          <p class="bento-resume-text">Feel free to check out my resume ^^</p>
-          <a href="resume.pdf" download class="resume-link"><i class="fas fa-download"></i> Resume</a>
-        </div>
-
-        <!-- Education card (col 2, row 2) -->
-        <div class="bento-card bento-edu">
-          <h3 class="bento-card-label">Education</h3>
-          <div class="bento-edu-timeline">
-            <div class="bento-edu-item">
-              <span class="bento-edu-date">2025 &mdash; Present</span>
-              <h4 class="bento-edu-school">Wuhan University</h4>
-              <p class="bento-edu-degree">M.Eng. Spatiotemporal Big Data</p>
-              <p class="bento-edu-note">985 &middot; Recommended Admission</p>
-            </div>
-            <div class="bento-edu-item">
-              <span class="bento-edu-date">2021 &mdash; 2025</span>
-              <h4 class="bento-edu-school">China University of Geosciences</h4>
-              <p class="bento-edu-degree">B.S. Geographic Information Science</p>
-              <p class="bento-edu-note">GPA 3.86 (Top 5%) &middot; National Scholarship &middot; 211</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Social + Interests card (col 3, row 2) -->
-        <div class="bento-card bento-social">
-          <h3 class="bento-card-label">Connect</h3>
-          <div class="bento-social-links">
-            <a href="https://github.com/sawertyy" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
-            <a href="https://www.researchgate.net/profile/Jiayi-Hu-32?ev=hdr_xprf" target="_blank" rel="noopener noreferrer" aria-label="ResearchGate"><i class="fab fa-researchgate"></i></a>
-          </div>
-          <div class="bento-intro-divider"></div>
-          <h3 class="bento-card-label">Interests</h3>
-          <div class="bento-interest-tags">
-            <span class="bento-tag"><i class="fas fa-music"></i> Music</span>
-            <span class="bento-tag"><i class="fas fa-camera"></i> Photography</span>
-            <span class="bento-tag"><i class="fas fa-book"></i> Reading</span>
-          </div>
-        </div>
-
-      </div>
-    </section>
-
-    <!-- Journey Section (CardSwap) -->
-    <section id="journey" class="snap-section journey-section">
-      <div class="journey-layout">
-        <div class="journey-info">
-          <p class="section-label">Journey</p>
-          <h2 class="section-heading">A snapshot of where I've been and what I'm building </h2>
-          <p class="journey-intro">from product internships to published research, plus the music that keeps me going</p>
-          <div class="journey-chapter">
-            <span class="journey-chapter-num" id="journeyChapterNum">01</span>
-            <span class="journey-chapter-label" id="journeyChapterLabel">Experience</span>
-          </div>
-          <p class="journey-card-hint">Tap card for more &rarr;</p>
-          <div class="journey-dots" id="journeyDots">
-            <span class="journey-dot active" data-type="experience" title="Experience"></span>
-            <span class="journey-dot" data-type="project" title="Research"></span>
-            <span class="journey-dot" data-type="music" title="Music"></span>
-            <span class="journey-dot" data-type="now" title="Now"></span>
-          </div>
-        </div>
-        <div class="cardswap-viewport">
-          <div class="cardswap-stack" id="cardswapStack"></div>
-        </div>
-      </div>
-      <div class="card-overlay" id="cardOverlay">
-        <div class="card-overlay-content" id="cardOverlayContent"></div>
-      </div>
-      <div style="display:none">
-        <audio id="journey-audio-0" preload="none"><source src="music/Charli%20xcx%20-%20Everything%20is%20romantic%20featuring%20caroline%20polachek.mp3" type="audio/mpeg"></audio>
-        <audio id="journey-audio-1" preload="none"><source src="music/Tinlicker%20-%20Staring%20Down%20Sunset%20ft.%20Nathan%20Nicholson.mp3" type="audio/mpeg"></audio>
-        <audio id="journey-audio-2" preload="none"><source src="music/yeule%20-%20Saiko.mp3" type="audio/mpeg"></audio>
-        <audio id="journey-audio-3" preload="none"><source src="music/%E5%BF%83%E8%B7%B3119%20-%20JOYCE%20%E5%B0%B1%E4%BB%A5%E6%96%AF.mp4" type="audio/mp4"></audio>
-      </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="snap-section contact-section">
-      <div class="contact-inner">
-        <div class="contact-layout">
-          <!-- PixelTransition Card -->
-          <div class="pixel-transition-card" id="pixelCard" tabindex="0">
-            <div style="padding-top: 100%;"></div>
-            <div class="pixel-card__default">
-              <img src="images/cat.png" alt="Cat" style="width:100%;height:100%;object-fit:cover;" />
-            </div>
-            <div class="pixel-card__active">
-              <div class="pixel-card__active-content">
-                <p class="pixel-card__meow">Meow!</p>
-                <p class="pixel-card__sub">Feel free to reach out</p>
-              </div>
-            </div>
-            <div class="pixel-card__pixels" id="pixelGrid"></div>
-          </div>
-          <!-- Contact Info -->
-          <div class="contact-info">
-            <p class="section-label">Connect</p>
-            <h2 class="section-heading">Let's Talk</h2>
-            <p class="contact-text">Open to product roles, research collaboration, or just a good conversation about building with AI.</p>
-            <a href="mailto:jiayi_1016@163.com?subject=Hello%20Jiayi!&body=Hi%20Jiayi,%0A%0A" class="contact-btn">Say Hello</a>
-            <div class="contact-links">
-              <a href="mailto:jiayi_1016@163.com"><i class="fas fa-envelope"></i> jiayi_1016@163.com</a>
-            </div>
-          </div>
-        </div>
-        <footer class="footer">
-          <p class="footer-tagline">"Rationality builds the structure. Sensitivity finds the beauty."</p>
-          <p>Designed & Built by Jiayi Hu &copy; 2026</p>
-        </footer>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Floating Music Player -->
-  <div class="floating-player" id="floatingPlayer">
-    <img class="floating-player-cover" id="fpCover" src="" alt="">
-    <div class="floating-player-info">
-      <span class="floating-player-name" id="fpName"></span>
-      <span class="floating-player-artist" id="fpArtist"></span>
-    </div>
-    <div class="floating-player-progress" id="fpProgress">
-      <div class="floating-player-progress-fill" id="fpProgressFill"></div>
-    </div>
-    <button class="floating-player-btn" id="fpPlayBtn" aria-label="Play/Pause"><i class="fas fa-pause"></i></button>
-    <button class="floating-player-close" id="fpCloseBtn" aria-label="Close"><i class="fas fa-times"></i></button>
+<a class="skip-link" href="#home">Skip to index</a>
+<section id="opening" class="chrome print morpho" aria-label="Morpho" tabindex="-1">
+<div class="blue-bg" aria-hidden="true"></div>
+<div class="stage"><canvas id="metal" tabindex="0" role="button" aria-describedby="metalGuide"></canvas></div>
+<span class="sr-only" id="metalGuide"></span>
+<span class="sr-only" id="currentPart" role="status" aria-atomic="true"></span>
+<div class="skin first"><div class="chrome-top">
+  <a class="edition" aria-hidden="true">
+   <svg class="back-symbol" width="28" height="28" viewBox="0 0 28 28" fill="currentColor" aria-hidden="true"><path d="M2 13h2v-2h2V9h2V7h2V5h3v3h-2v2H9v2h17v4H9v2h2v2h2v3h-3v-2H8v-2H6v-2H4v-2H2z"/></svg>
+   <svg class="chrome-logo" width="28" height="28" viewBox="0 0 28 28" fill="currentColor" shape-rendering="crispEdges">
+    <path d="M12 0h4v7h2V5h2V3h4v4h-2v2h-2v3h8v4h-8v2h2v2h2v4h-4v-2h-2v-2h-2v8h-4v-8h-2v2H8v2H4v-4h2v-2h2v-2H0v-4h8v-2H6V8H4V4h4v2h2v2h2z"/>
+   </svg>
+   <svg class="morpho-logo" width="28" height="28" viewBox="0 0 28 28" fill="currentColor" shape-rendering="crispEdges">
+    <path d="M0 4h4v2h4v2h2v2h2v5H6v-2H2V9H0zm28 0h-4v2h-4v2h-2v2h-2v5h6v-2h4V9h2zM5 16h7v4h-2v2H8v2H6v-3H4v-4h1zm18 0h-7v4h2v2h2v2h2v-3h2v-4h-1zM13 10h2v11h-2zM11 7h2v3h-2zm4 0h2v3h-2zM9 5h2v2H9zm8 0h2v2h-2z"/>
+   </svg>
+   <span>Morpho</span><sup></sup>
+  </a>
+  <div class="top-tools">
+<button class="inspect" type="button" aria-label="Show details" aria-pressed="false">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.45">
+<path d="M2 7V2h5m6 0h5v5m0 6v5h-5m-6 0H2v-5"/><circle cx="10" cy="10" r="2.4"/></svg></button>
+   <button id="freeze" class="freeze" type="button" aria-label="Pause motion"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><path class="pause" d="M2 1h3v12H2zM9 1h3v12H9z"/><path class="play" d="M2 1h3v2h3v2h3v1h2v2h-2v1H8v2H5v2H2z"/></svg></button>
+   <button id="heroLanguage" class="locale" type="button">中文</button>
   </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="script.js"></script>
-</body>
-</html>
+ </div>
+ <div class="marks" aria-hidden="true">
+  <i></i><i></i><i></i><i></i>
+  <span class="caption figure">FIG. 01 / 04</span>
+  <span class="caption mode-left">ASCII</span>
+  <span class="caption mode-right">LIQUID CHROME</span>
+  <span class="ruler"></span><span class="ruler right"></span>
+  <div class="notations"><svg><path/><circle r="3.5"/></svg><span></span></div>
+</div>
+<div class="chrome-bottom">
+  <p class="motto-hero">Rationality builds the structure.<br>Sensitivity finds the beauty.</p>
+  <a id="dive" class="dive" href="#home" aria-label="Explore the index"><svg width="20" height="24" viewBox="0 0 20 24" fill="currentColor"><path d="M8.5 1h3v16h2v-2h2v-2h3v3h-2v2h-2v2h-2v2h-5v-2h-2v-2h-2v-2h-2v-3h3v2h2v2h2z"/></svg></a>
+  <div class="forms" role="group" aria-label="Shapes">
+   <button class="morpho-choice" type="button" aria-label="Morpho" aria-pressed="true"><svg viewBox="0 0 28 24"><path d="M13.5 10C11 6.3 5 2 2.2 2C.2 2 .9 9.5 4.3 11.3C5.3 12 7 12 8.3 12.2C4.4 12.5 3.3 16.9 6.2 19.3C7.2 20 7.1 22.4 8.2 22.4C9.3 22.4 8.9 19.8 10 19.5C11.7 19 12.9 17.4 13.5 15.1L14 19L14.5 15.1C15.1 17.4 16.3 19 18 19.5C19.1 19.8 18.7 22.4 19.8 22.4C20.9 22.4 20.8 20 21.8 19.3C24.7 16.9 23.6 12.5 19.7 12.2C21 12 22.7 12 23.7 11.3C27.1 9.5 27.8 2 25.8 2C23 2 17 6.3 14.5 10L14 8Z"/><path d="M14 11Q13 6 10 5M14 11Q15 6 18 5" stroke="currentColor" fill="none" stroke-width="1.15"/></svg></button>
+   <button type="button" aria-label="Möbius" aria-pressed="false"><svg viewBox="0 0 28 24"><path d="M14 12C10 6 8 5 6 6C0 7 0 17 6 18C11 19 16 4 22 6C28 8 27 18 21 18C18 18 16 15 14 12Z" fill="none" stroke="currentColor" stroke-width="2.6"/></svg></button>
+   <button type="button" aria-label="Star" aria-pressed="false"><svg viewBox="0 0 28 24"><path d="M14 0C16 8 17 10 26 12C17 14 16 16 14 24C12 16 11 14 2 12C11 10 12 8 14 0Z"/></svg></button>
+   <button type="button" aria-label="Loop" aria-pressed="false"><svg viewBox="0 0 28 24"><path d="M6 6Q12 1 16 4Q20 3 23 9Q27 15 19 17Q18 23 11 20Q4 18 6 13Q1 10 6 6Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/></svg></button>
+  </div>
+</div></div>
+<div id="rail" role="slider" aria-label="ASCII area" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+<svg class="notch" width="42" height="22" viewBox="0 0 42 22">
+<path d="M2 0h14V3H2zm16 0h3v11h-3z" class="ink"/><path d="M26 0h14v3H26zM21 0h3v11h-3z" class="white"/>
+</svg>
+<svg class="grip" width="52" height="44" viewBox="0 0 52 44">
+<path d="M6 22l8-5v10zM22 8h2v28h-2z" class="ink"/>
+<path d="M46 22l-8-5v10zM28 8h2v28h-2z" class="white"/>
+</svg>
+</div>
+</section>
+<main hidden id="home" tabindex="-1" class="view home">
+ <canvas id="music-tide" width="1" height="1" aria-hidden="true"></canvas>
+ <header class="masthead"></header>
+ <section class="hero">
+  <div class="hero-text">
+   <figure class="avatar"><div class="avatar-head">JIAYI / WHU</div><div class="avatar-screen">
+    <img src="me.svg" alt="Jiayi Hu" width="128" height="128" draggable="false">
+    <svg id="headphones" viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+     <g fill="none" stroke-linejoin="miter">
+      <defs><path id="headband-line" d="M5 22V16H6V12H8V9H11V6H15V4H19V3H29V4H33V6H37V9H40V12H42V16H43V22"/></defs>
+      <use href="#headband-line" stroke="white" stroke-width="5"/>
+      <use href="#headband-line" stroke="#113e99" stroke-width="3"/>
+      <use href="#headband-line" stroke="white" stroke-width="1"/>
+     </g>
+     <g id="left-ear">
+      <path fill="#113e99" stroke="white" stroke-width="1" d="M5 18h5v1h1v11h-1v1H5v-2H3v-2H2v-6h1v-1h2z"/>
+      <path fill="white" d="M5 21h2v7H5v-1H4v-5h1zM8 20h1v9H8z"/>
+      <path class="ear-level" fill="#113e99" d="M5 22h1v5H5z"/>
+     </g>
+     <use href="#left-ear" transform="translate(48 0) scale(-1 1)"/>
+     <g fill="#113e99"><path class="note" d="M3 4h1v1h2v2H4v3H1V8h2z"/></g>
+    </svg>
+   </div></figure>
+   <p class="eyebrow">A personal index</p><h1>Hi, I’m Jiayi.</h1><p class="intro"></p>
+  </div>
+  <section class="now"><div class="now-head"><h2>Now</h2><span>Wuhan · <time id="clock"></time></span></div><dl class="facts"></dl></section>
+ </section>
+ <figure class="timeline-figure">
+  <div class="figure-head"><span class="fig-label">Timeline</span><span class="figure-rule"></span><span class="fig-range">2024 → 2026</span></div>
+  <svg id="timeline" role="group" aria-label="Internships, education and publications"></svg>
+  <p class="tl-habits" hidden></p><ul class="tl-legend"></ul>
+  <figcaption class="lens" id="lens"><button class="lens-close" type="button" aria-label="Close">×</button><p class="lens-kicker"></p><p class="lens-title"></p><p class="lens-meta"></p><ul class="lens-list" hidden></ul><a class="lens-more" href="#/" hidden></a></figcaption>
+ </figure>
+ <nav class="index" id="directory" aria-label="Index"></nav>
+ <article id="chapter" hidden></article>
+ <section id="atlas" hidden></section>
+ <footer class="footer"></footer>
+</main>
+ <div id="player" role="group" aria-label="Music player" hidden>
+  <button id="play" aria-label="Play / pause">▶</button><button id="song"></button>
+  <button id="music-motion" type="button" aria-label="Music motion" aria-pressed="true"><span aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></button>
+  <div id="deck" hidden><button id="prev" aria-label="Previous">◀</button><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek"><button id="next" aria-label="Next">▶</button></div>
+  <button id="expand" aria-controls="deck" aria-label="Expand" aria-expanded="false">+</button><button id="stop" aria-label="Stop">×</button>
+ </div>
+<audio id="audio" preload="none"></audio>
+<script src="chrome-form.js"></script><script src="chrome-ink.js"></script>
+<script src="morpho-form.js"></script><script src="metal-render.js"></script>
+<script src="chrome-piece.js"></script><script src="cover.js"></script>
+<script src="chrome-exit.js"></script>
+<script src="globe-land.js"></script><script src="globe.js"></script>
+<script src="music-levels.js"></script><script src="music-tide.js"></script><script src="music-motion.js"></script>
+<script src="data.js"></script><script src="timeline.js"></script><script src="plates.js"></script><script src="figures.js"></script>
+<script src="case-copy.js"></script><script src="case-studies.js"></script>
+<script src="portfolio.js"></script><script src="chapters.js?v=about-hello"></script><script src="language.js?v=now-plans"></script><script src="home.js?v=morpho-links"></script>
+</body></html>

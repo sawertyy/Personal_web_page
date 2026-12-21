@@ -1,0 +1,105 @@
+/* The tide shares the music clock. Keep it below both the content and its controls. */
+#home{isolation:isolate}
+#music-tide{
+ position:fixed;inset:0;width:100%;height:100%;max-width:none;
+ z-index:-1;pointer-events:none;user-select:none;
+ opacity:0;transition:opacity 1.55s ease-out;
+}
+#music-tide.on{opacity:1;transition:opacity .9s ease-out}
+#music-tide.off{opacity:0;transition:none}
+@media (prefers-reduced-motion:reduce), (forced-colors:active), print{
+ #music-tide{display:none;transition:none}
+}
+/* Match the 48-cell drawing in me.svg without replacing the avatar. */
+.avatar-screen{position:relative}
+.avatar-screen #headphones{
+ display:none;position:absolute;left:6px;top:6px;
+ width:128px;height:128px;fill:none;pointer-events:none;
+}
+.avatar-screen #headphones.listening{display:block}
+/* A live, one-bit level meter doubles as an independent motion switch.
+   Preserve the width available for song names in the compact transport. */
+#player{
+ width:min(346px,calc(100vw - 36px - env(safe-area-inset-right) - env(safe-area-inset-left)));
+ grid-template-columns:44px minmax(0,1fr) repeat(3,44px);
+}
+#player::after{
+ content:"";position:absolute;inset:auto 0 0;height:2px;pointer-events:none;
+ background:var(--ink);transform-origin:0 50%;transform:scaleX(var(--elapsed,0));
+}
+#player #song{
+ font:500 clamp(11px,3.3vw,12px)/1.35 var(--mono);
+ white-space:normal;text-wrap:balance;
+}
+#music-motion{display:grid;place-items:center}
+#music-motion span{position:relative;display:flex;align-items:center;gap:2px;height:20px}
+#music-motion i{display:block;width:2px;height:var(--bar,4px);background:currentColor}
+#music-motion i:nth-child(even){height:var(--bar,10px)}
+#music-motion i:nth-child(3){height:var(--bar,16px)}
+#music-motion[aria-pressed=false] span::after{
+ content:"";position:absolute;width:24px;left:-3px;height:2px;transform:rotate(-46deg);
+ background:currentColor;box-shadow:0 -2px var(--paper);
+}
+#music-motion[aria-disabled=true]{opacity:.56;cursor:default}
+#music-motion[aria-pressed=false]:hover span::after{box-shadow:0 -2px var(--ink)}
+@media(max-width:720px){
+ #player{width:min(316px,calc(100vw - 24px - env(safe-area-inset-right) - env(safe-area-inset-left)))}
+}
+@media(max-width:350px){
+ #player{grid-template-columns:40px minmax(0,1fr) repeat(3,40px)}
+}
+/* The playlist already identifies the song. At phone widths repeat the
+   cover instead of clipping the title or covering the link on the left. */
+@media(max-width:449px){
+ #home:not([hidden]):has(.songs) ~ #player{
+  --key:clamp(34px,calc((100vw - 114px)/5),44px);
+  width:calc(var(--key)*5 + 2px);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+ }
+ #home:not([hidden]):has(.songs) ~ #player #song{
+  font-size:0;
+  background-image:var(--cover-art);
+  background-position:center;
+  background-size:30px 30px;
+  background-repeat:no-repeat;
+ }
+ #home:not([hidden]):has(.songs) ~ #player #deck{
+  grid-template-columns:var(--key) minmax(0,1fr) var(--key);
+ }
+}
+@media(max-height:435px){
+ #opening:not([hidden]) ~ #player:has(#deck:not([hidden])){
+  width:min(439px,calc(100vw - 28px - env(safe-area-inset-right) - env(safe-area-inset-left)));
+  grid-template-columns:repeat(3,40px) minmax(0,1fr) repeat(3,40px);
+ }
+}
+@media(max-height:435px) and (max-width:348px){
+ #opening:not([hidden]) ~ #player:has(#deck:not([hidden])){
+  grid-template-columns:repeat(3,33px) minmax(0,1fr) repeat(3,33px);
+ }
+}
+
+/* The strip moves to the heading on narrow screens, keeping all rows stable. */
+.playlist-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:32px 0 12px}
+.playlist-heading .playlist-title{margin:0;flex:none}
+.playlist-heading .score{display:block;flex:1 1 auto;width:0;min-width:0;max-width:245px;height:32px;pointer-events:none}
+.songs button{position:relative;isolation:isolate}
+.songs [aria-pressed=true]::after{
+ content:"";position:absolute;inset:auto 0 0;height:3px;background:currentColor;
+ transform-origin:left;transform:scaleX(var(--elapsed,0));pointer-events:none;
+}
+.songs .score{
+ display:block;width:100%;height:44px;grid-row:1;grid-column:3;
+ pointer-events:none;color:inherit;
+}
+@media(min-width:850px){
+ .songs button:has(.score){grid-template-columns:70px minmax(0,1fr) min(31.5%,300px) 30px}
+ .songs button:has(.score)>b{grid-column:4}
+}
+@media(hover:none){
+ .songs button[aria-pressed=false]:hover:not(:active){color:var(--ink);background:transparent}
+ #player button:hover:not(:active){color:var(--ink);background:var(--paper)}
+}
+@media(prefers-reduced-motion:reduce){
+ .score{display:none!important}
+}

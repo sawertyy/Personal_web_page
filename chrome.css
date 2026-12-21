@@ -1,0 +1,317 @@
+/* The two materials share a single stage. The controls stay in one
+   hit layer so a seam crossing a button never interrupts an action. */
+.print{
+  --view:100vh;
+  --safeTop:env(safe-area-inset-top,0px);
+  --clear:max(env(safe-area-inset-bottom,0px),var(--player-clear,0px));
+  --pad:clamp(23px,4vw,72px);
+  --left:calc(var(--pad) + env(safe-area-inset-left,0px));
+  --right:calc(var(--pad) + env(safe-area-inset-right,0px));
+  --head:clamp(12px,min(2.45vw,4vh),54px);
+  --foot:var(--head);
+  --upper:clamp(76px,min(8.9vw,13vh),135px);
+  --lower:clamp(86px,min(9vw,14vh),140px);
+  --frame:calc(var(--upper) + var(--safeTop));
+  --bottom:calc(var(--lower) + var(--clear));
+  --inset:-2px;
+  --art:calc(var(--view) - var(--frame) - var(--bottom) - 2*var(--inset));
+}
+@supports(height:100dvh){.print{--view:100dvh}}
+#opening.print{height:var(--view);background:var(--paper)}
+html[data-theme="dark"] #opening.print{--paper:#061533;--ink:#c0daff;--front:var(--ink)}
+html[data-theme="dark"] #opening.print .skin.paper{--pen:var(--front);--fill:var(--paper)}
+#opening.print .locale{position:relative;inset:auto;min-width:44px;min-height:44px;background:none;border:none;color:inherit}
+#opening.print .motto-hero{position:static;transform:none;text-align:left}
+#opening.print .motto-hero::before{content:none}
+#opening.print .dive{
+  display:grid;place-items:center;color:inherit;background:transparent;
+  width:44px;height:44px;position:absolute;top:50%;left:50%;bottom:auto;
+  transform:translate(-50%,-50%);pointer-events:auto;touch-action:manipulation;
+}
+.print .dive svg{transition:transform .22s}
+.print .dive[data-over] svg{transform:translateY(3px)}
+.print .dive[data-focus]{outline:1px dashed currentColor;outline-offset:-3px}
+.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.print{
+  --blue:rgb(18,57,207);--ink:#113e99;--paper:#fff;--split:50%;
+  --arm:clamp(14px,1.45vw,22px);
+  font:500 13px/1.4 var(--mono);
+  color:var(--blue);overflow:hidden;isolation:isolate;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.print .blue-bg,.print .skin,.print .marks,.print .stage{position:absolute;inset:0;pointer-events:none}
+.print .blue-bg{background:var(--blue);transform:translate3d(var(--split),0,0)}
+.print .stage .substitute{position:absolute;inset:0;pointer-events:none}
+.print .stage{contain:layout paint}
+.print .stage{width:min(87%,calc(var(--art)*1.5));height:var(--art);top:calc(var(--frame) + var(--inset));margin:0 auto;bottom:auto;pointer-events:auto}
+.print canvas{display:block;width:100%;height:100%;outline:0;cursor:grab;touch-action:pinch-zoom}
+.print canvas:active{cursor:grabbing}
+.print .skin{--fill:#fff;--pen:var(--blue);color:var(--pen)}
+.print .skin.mirror{--fill:var(--blue);--pen:#fff;clip-path:inset(0 0 0 var(--split))}
+.print .skin.mirror *{pointer-events:none!important}
+.print .chrome-top,.print .chrome-bottom{display:flex;align-items:center;justify-content:space-between;position:absolute;left:var(--left);right:var(--right)}
+.print .chrome-top{top:calc(var(--head) + var(--safeTop))}
+.print .chrome-bottom{bottom:calc(var(--foot) + var(--clear))}
+.print .edition,.print .forms,.print .top-tools{display:flex;align-items:center}
+.print .edition{font:400 clamp(17px,1.9vw,25px)/1 var(--pixel);letter-spacing:.08em;text-transform:uppercase;gap:12px}
+.print .edition svg{width:clamp(24px,2.3vw,34px);height:auto}
+.print .edition sup,.print .chrome-logo,.print:not(.morpho) .morpho-logo{display:none}
+.print .edition svg.slot{display:block}
+.print a.edition{color:inherit;background:none;text-decoration:none}
+.print a.edition[href]{pointer-events:auto;min-height:44px;touch-action:manipulation}
+.print .edition .back-symbol,.print .edition[href] svg{display:none}
+.print .edition[href] .back-symbol{display:block;transition:transform .2s}
+.print .edition[data-over] .back-symbol{transform:translateX(-3px)}
+.print .edition[data-focus]{outline:1px dashed currentColor;outline-offset:2px}
+.print button{font:inherit;color:inherit;appearance:none;background:none;border:0;padding:0;cursor:pointer;pointer-events:auto;min-width:44px;height:44px;display:grid;place-items:center;position:relative;touch-action:manipulation}
+.print button svg{transition:transform .2s ease}
+.print button[data-over] svg{transform:translateY(-2px)}
+.print button[data-focus],.print button:focus-visible{outline:1px dashed currentColor;outline-offset:-3px}
+.print .top-tools{gap:clamp(2px,.55vw,10px);margin-right:-7px}
+.print .locale{font-size:13px;letter-spacing:.03em}
+.print .freeze .play,.print .freeze.paused .pause{display:none}
+.print .freeze.paused .play{display:block}
+.print .inspect[aria-pressed=true] circle{fill:currentColor}
+.print .inspect[aria-pressed=true] svg{transform:scale(1.09)}
+.print .locale[data-over]::after{content:'';position:absolute;bottom:9px;left:18%;width:64%;height:1px;background:currentColor}
+.print .marks{left:var(--left);right:var(--right);top:var(--frame);bottom:var(--bottom)}
+.print .marks i{width:var(--arm);height:var(--arm);position:absolute;border:solid currentColor;border-width:1px 0 0 1px}
+.print .marks i:nth-child(1){top:0;left:0}
+.print .marks i:nth-child(2){top:0;right:0;transform:rotate(90deg)}
+.print .marks i:nth-child(3){bottom:0;left:0;transform:rotate(270deg)}
+.print .marks i:nth-child(4){bottom:0;right:0;transform:rotate(180deg)}
+.print .caption{font-size:clamp(10px,.87vw,13px);line-height:1;letter-spacing:.146em;position:absolute;white-space:nowrap}
+.print .figure{top:-.42em;left:calc(var(--arm) + 10px);letter-spacing:.08em}
+.print .mode-left,.print .mode-right{top:50%;display:flex;gap:11px;align-items:center;writing-mode:vertical-rl}
+.print .mode-left{left:0;transform:translate(-48%,-50%) rotate(180deg)}
+.print .mode-right{right:0;transform:translate(48%,-50%)}
+.print .ruler{display:none}
+.print .motto-hero{font-family:var(--mono);font-weight:500;font-size:clamp(11px,1vw,14px);line-height:1.56;letter-spacing:-.012em;margin:0}
+html:lang(zh-CN) #opening.print .motto-hero{font-family:var(--zh-title);font-size:clamp(14px,1.15vw,16px);letter-spacing:.07em}
+.print .forms{gap:clamp(2px,.84vw,17px);margin-right:-9px}
+.print .forms button::after{content:'';height:3px;width:4px;background:currentColor;position:absolute;bottom:0;transform:scaleX(0);transition:transform .18s}
+.print .forms button[aria-pressed=true]::after{transform:scaleX(2.4)}
+.print .forms button svg{width:clamp(21px,2vw,27px);height:auto;fill:currentColor}
+.print .grip,.print .notch{position:absolute;overflow:visible;pointer-events:none;left:50%;transform:translateX(-50%);transition:transform .17s}
+.print .grip{bottom:0}.print .notch{top:22px;width:24px;height:14px}
+.print #rail{position:absolute;left:var(--split);transform:translateX(-50%);width:24px;top:calc(var(--frame) - 22px);bottom:calc(var(--bottom) - 22px);touch-action:none;cursor:ew-resize;outline:none;z-index:3}
+.print #rail::after{content:'';position:absolute;bottom:-4px;height:52px;width:56px;left:50%;transform:translateX(-50%)}
+.print #rail::before{content:'';position:absolute;inset:22px -1px;opacity:0;border-left:1px dotted var(--front,var(--blue));border-right:1px dotted white;transition:opacity .2s}
+.print #rail:focus-visible::before{opacity:1}
+.print #rail:is(:hover,:focus-visible) .grip,.print.moving #rail .grip{transform:translateX(-50%) scale(1.16)}
+.print .grip .ink,.print .notch .ink{fill:var(--front,var(--blue))}
+.print .grip .white,.print .notch .white{fill:white}
+.print .notations{position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.print .notations.active{opacity:1}
+.print .notations svg{position:absolute;width:100%;height:100%;inset:0;overflow:visible}
+.print .notations path{stroke:currentColor;stroke-width:.97;fill:none}
+.print .notations circle{stroke:var(--fill);stroke-width:1.35;fill:currentColor}
+.print .notations span{position:absolute;white-space:nowrap;font:500 clamp(10px,.92vw,13px)/1.4 var(--mono);letter-spacing:.065em;padding:2px 4px;transform:translateY(-100%);background:transparent}
+.print .notations span.flip{transform:translate(-100%,-100%)}
+.print:has(canvas:focus-visible) .marks i{border-width:3px 0 0 3px}
+@media(max-width:700px){
+
+ .print .stage{width:92%}
+ .print .mode-left,.print .mode-right{writing-mode:horizontal-tb;transform:none;top:auto;bottom:-5px}
+ .print .mode-left{left:25px}.print .mode-right{right:25px}
+ .print .edition{letter-spacing:.065em;gap:9px;font-size:17px}
+ .print .edition svg{width:23px}
+ .print .top-tools{gap:0;margin-right:-7px}
+
+ .print .forms{margin:0;gap:clamp(4px,3vw,21px)}
+ .print .forms button svg{width:22px}
+ .print .motto-hero{font-size:11.5px;text-align:center;line-height:1.65}
+ html:lang(zh-CN) #opening.print .motto-hero{font-size:13px;line-height:1.49}
+ .print .caption{font-size:9px}
+ .print #rail{width:21px}
+ .print .grip{width:44px}
+}
+@media(max-width:350px){
+
+ .print .edition{font-size:14px;gap:5px}.print .top-tools{gap:0}
+ .print .edition svg{width:20px}
+ .print .top-tools button{min-width:40px}
+ .print .forms{gap:3px}
+ .print .forms button{min-width:43px}
+ .print .mode-left{left:20px}.print .mode-right{right:20px;letter-spacing:.065em}
+}
+@media(prefers-reduced-motion:reduce){.print,.print *{transition:none!important}}
+
+
+.print .skin.first{opacity:0}
+.print .skin.paper{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.print .skin.paper *{pointer-events:none!important}
+.print.nearLeft .mode-left,.print.nearRight .mode-right,.print.nearTitle .notch,.print.smallLabel .notch,.print.hideFig .figure{visibility:hidden}
+.print .notations span{background:transparent;padding:2px 0;word-spacing:.09em;}
+.print .notations path{vector-effect:non-scaling-stroke}
+.print .edition .slot{max-height:28px}
+html:lang(zh-CN) #opening.print .edition{font:580 20px/1 var(--zh-title);letter-spacing:.035em}
+html:lang(zh-CN) #opening.print .mode-right{letter-spacing:.17em}
+@media(max-width:410px){html:lang(zh-CN) #opening.print .edition{font-size:16px}}
+@media(max-width:345px){html:lang(zh-CN) #opening.print .edition{font-size:14px}}
+/* Below tablet width, keep the five studies together and give the
+   index its own tap target. The page behind the cover never scrolls. */
+@media(max-width:700px){
+ .print{--pad:clamp(16px,4.95vw,30px);--head:clamp(11px,3.3vh,28px);
+   --foot:clamp(5px,1.6vh,20px);--upper:clamp(72px,12vh,120px);
+   --lower:clamp(177px,22vh,213px);--inset:10px}
+ .print .chrome-bottom{display:grid;justify-items:center;justify-content:center;gap:clamp(6px,1.25vh,16px)}
+ .print .forms{grid-row:1}
+ #opening.print .motto-hero{grid-row:2;text-align:center}
+ #opening.print .dive{position:static;transform:none;grid-row:3}
+ .print .dive svg{width:16px;height:20px}
+}
+@media(max-width:350px){
+ .print{--pad:14px}
+ #opening.print .locale{min-width:40px}
+}
+@media(max-height:610px) and (min-width:701px) {
+ .print .edition{font-size:17px}
+ .print .motto-hero{font-size:11px}
+ .print .forms button svg{width:22px}
+}
+@media(max-height:725px) and (min-width:1200px){
+ .print .edition{font-size:21px}.print .motto-hero{font-size:12px}
+}
+@media(max-height:520px) and (min-width:540px) {
+ .print{--upper:59px;--lower:72px;--head:5px;--foot:5px;--pad:clamp(18px,3vw,65px);--inset:2px}
+ .print .chrome-bottom{display:flex;flex-direction:row;align-items:center;gap:0;justify-content:space-between}
+ .print .motto-hero{font-size:clamp(10px,1.65vw,12px);line-height:1.4}
+ #opening.print .motto-hero{text-align:left}
+ .print .forms{gap:1px;margin-right:-8px}
+ .print .caption{font-size:9px}
+ .print .grip{width:38px}
+ .print .forms button{min-width:43px}
+ .print .forms button svg{width:21px}
+ .print .top-tools{gap:2px}
+ #opening.print .dive{position:static;transform:none}
+}
+@media(max-height:535px) and (max-width:539px){
+ .print{--head:4px;--upper:62px;--lower:123px;--foot:4px;--inset:4px}
+ .print .chrome-bottom{grid-template-columns:1fr 44px;gap:3px 0;align-items:center}
+ .print .forms{grid-column:1/-1}
+ #opening.print .motto-hero{grid-column:1;align-self:center;justify-self:center;padding-left:clamp(0px,calc(100vw - 285px),44px)}
+ .print .forms{gap:3px}
+ .print .motto-hero{font-size:10px;line-height:1.35}
+ #opening.print .dive{position:static;grid-row:2;grid-column:2}
+ .print .forms button::after{bottom:3px}
+ html:lang(zh-CN) #opening.print .motto-hero{font-size:11px;line-height:1.27}
+}
+/* Keep transport controls available on very short landscape screens.
+   The compact deck shares one row with play, collapse and stop. */
+@media(max-height:435px) {
+ body:has(#opening:not([hidden])) .print:has(~ #player:not([hidden])){
+   --clear:calc(64px + env(safe-area-inset-bottom));
+ }
+ #opening:not([hidden]) ~ #player{bottom:calc(7px + env(safe-area-inset-bottom))}
+ #opening:not([hidden]) ~ #player:has(#deck:not([hidden])){
+  width:min(395px,calc(100vw - 28px - env(safe-area-inset-right) - env(safe-area-inset-left)));
+  grid-template-columns:40px 40px minmax(0,1fr) 40px 40px 40px;
+ }
+ #opening:not([hidden]) ~ #player:has(#deck:not([hidden])) #song{display:none}
+ #opening:not([hidden]) ~ #player #deck:not([hidden]){display:contents}
+}
+@media(max-height:410px) and (max-width:539px) {
+ body:has(#player:not([hidden])) .print{--lower:72px}
+ body:has(#player:not([hidden])) .print .motto-hero{display:none}
+ body:has(#player:not([hidden])) .print .chrome-bottom{display:flex;justify-content:center}
+ body:has(#player:not([hidden])) .print .forms{gap:0}
+ body:has(#player:not([hidden])) .print .forms button{min-width:clamp(40px,calc((100vw - 74px)/4),44px)}
+ body:has(#player:not([hidden])) #opening.print .dive{position:static}
+}
+#opening.leaving{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.print *::after,.print *::before{transition:none!important}}
+#transfer,#return-transfer {position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#opening.arriving{opacity:0;pointer-events:none}
+
+/* The same pixel butterfly marks the entrance on every spread. */
+/* Leave space when revealing a content link. Applying scroll-padding to
+   the root would reposition the page when focusing the sticky row itself. */
+#home{--head-clear:calc(68px + env(safe-area-inset-top,0px))}
+#directory,#home > :not(.masthead) :is(a,button,input,summary,textarea,[tabindex]){
+ scroll-margin-top:var(--head-clear);
+}
+.masthead{
+ position:sticky;top:0;z-index:4;background:var(--paper);
+ margin-top:-8px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 10px;
+}
+.masthead::before{
+ content:"";position:absolute;inset:0 -9px;z-index:-1;pointer-events:none;background:var(--paper);
+}
+.mast-row{display:contents}
+.masthead #navLanguage{order:1}
+#home[inert]{isolation:isolate}
+#opening:focus{outline:none}
+.cover-link{
+ display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ font:400 12px/1 var(--pixel);text-transform:uppercase;letter-spacing:.02em;
+ text-decoration:none;white-space:nowrap;touch-action:manipulation;
+ border:1px solid var(--ink);color:var(--ink);background:var(--paper);
+ min-height:34px;padding:0 10px;
+}
+.cover-link:lang(zh){font:500 14px/1.3 var(--mono);letter-spacing:.04em}
+.cover-link kbd{
+ display:inline-flex;align-items:center;padding:1px 4px 2px;
+ font:500 11px/1.1 var(--mono);text-transform:none;letter-spacing:0;
+ border:1px solid currentColor;border-bottom-width:2px;
+}
+.cover-wings{width:21px;height:21px;flex:none;transform-origin:center}
+.cover-shortcut{margin-left:8px}
+.footer-stamp{
+ background:var(--ink);color:var(--paper);min-height:36px;
+ border:2px solid var(--ink);padding:0 13px;gap:11px;
+}
+.cover-arrow{width:12px;height:14px;margin-left:3px;shape-rendering:crispEdges}
+.cover-link:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.cover-shortcut:is(:hover,:focus-visible,:active){background:var(--ink);color:var(--paper)}
+.footer-stamp:is(:hover,:focus-visible,:active){background:var(--paper);color:var(--ink);box-shadow:3px 3px var(--ink)}
+.cover-link:active{box-shadow:none;transform:translate(1px,1px)}
+@keyframes cover-wingbeat{
+  0%,100%{transform:scaleX(1)}
+  25%,72%{transform:scaleX(.44) translateY(-2px)}
+  49%{transform:scaleX(.94) translateY(-1px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .cover-link:is(:hover,:focus-visible) .cover-wings{animation:cover-wingbeat .54s steps(5)}
+}
+@media(max-width:960px){
+ /* Only the identity row stays pinned. The long section menu scrolls away. */
+ .masthead{display:contents}
+ .masthead::before{content:none}
+ .mast-row::before{
+  content:"";position:absolute;inset:0 -9px;z-index:-1;pointer-events:none;background:var(--paper);
+ }
+ .mast-row{
+  display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:4;
+  margin-top:-8px;padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px;
+  background:var(--paper);border-bottom:1px dotted var(--faint);
+ }
+ .masthead .site-nav{border-top:0;border-bottom:2px solid var(--ink);padding:0 0 5px;margin:0}
+ .page .masthead .site-nav{margin-bottom:32px}
+ .page:has(.breadcrumb) .masthead .site-nav{margin-bottom:24px}
+ .cover-shortcut{margin-left:auto;min-height:44px}
+ .masthead #navLanguage{margin-left:0}
+ .masthead .wordmark{display:inline-flex;align-items:center;min-height:44px}
+ .footer-stamp,.footer .theme-toggle{min-height:44px}
+}
+@media(max-width:620px),(hover:none){
+ .cover-link kbd{display:none}
+ .cover-shortcut{gap:7px;padding:0 9px}
+ .cover-shortcut:hover:not(:active,:focus-visible){background:var(--paper);color:var(--ink)}
+ .footer-stamp:hover:not(:active,:focus-visible){background:var(--ink);color:var(--paper);box-shadow:none}
+}
+@media(max-width:520px){
+ .footer{display:grid;grid-template-columns:1fr auto auto;gap:14px 8px}
+ .footer-stamp{grid-area:1/1/2/-1;margin-left:0;position:relative;min-height:48px}
+ .cover-arrow{position:absolute;right:16px}
+ .footer .theme-toggle{min-width:44px}
+}
+@media(max-width:340px){
+ .mast-row{gap:6px}
+ .cover-shortcut{padding:0 6px;font-size:11px}
+ .cover-wings{width:18px;height:18px}
+}
+@media(max-height:420px){
+ .mast-row{padding-block:env(safe-area-inset-top,0px) 3px;margin-top:0}
+ #home{--head-clear:calc(58px + env(safe-area-inset-top,0px))}
+}
