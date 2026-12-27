@@ -357,7 +357,8 @@ a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 .vis-log li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 7px 0; font-size: 14px; }
 .vis-log li + li { border-top: 1px dashed var(--muted); }
 .vis-log time { font: 400 12px/1.9 var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
-.vis-log .place { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vis-log .place { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vis-empty { padding: 14px; font-size: 13px; color: var(--muted); }
 .vis-log .fresh .place { animation: type .7s steps(16) both; }
 .vis-log .fresh time { animation: flip .9s steps(1); }
 @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }

@@ -133,7 +133,7 @@ function renderChapter(id){
  else if(id.includes('/'))html=projectPage(id);
  else if(id==='experience')html=head(t('产品实践','Product experience'),t('实习经历','Chapters'),t('五段实习，从地图上的气象信息到 AI 助手的第一句话。','Five internships, from weather on maps to starting a conversation with AI.'))+jobs.map((j,i)=>`<section class="work-sec"><h2><span class="sec-letter">0${i+1}</span>${t(j.name,j.en)} · ${t(j.role,j.enRole)}</h2><p class="when">${j.date}</p><p>${t(j.zh,j.eng)}</p></section>`).reverse().join('');
  else if(id==='music')html=musicPage();
- else if(id==='visitors')html=head(t('访客','Visitors'),t('访客来自哪里','Who’s dropped by'),t('大方块标记城市，小点勾勒陆地。仅展示示例，不记录访问。','Large squares mark cities. Small dots map the land. This sample records no visits.'));
+ else if(id==='visitors')html=head(t('访客','Visitors'),t('访客来自哪里','Who’s dropped by'),visitorsLede());
  const back=id.includes('/')?parentLink(id):['#directory',t('返回目录','Index')];
  $('#chapter').innerHTML=html+(id==='visitors'||caseStudies.has(id)?'':`<a href="${back[0]}" class="back">← ${back[1]}</a>`);
  if(caseStudies.has(id))caseStudies.mount();
@@ -143,32 +143,217 @@ function renderChapter(id){
  }
  all('[data-track]').forEach((b,i)=>b.onclick=()=>i===track&&!audio.paused?audio.pause():play(i,true));
 }
+const VISITORS_API=(typeof window!=='undefined'&&window.VISITORS_API)||'https://personal-web-page-visitors.vercel.app/api/visitors';
+const VISITORS_SESSION_KEY='visitors_recorded_v1';
+const visitorsState={status:'idle',data:null,promise:null,pinged:false,aimed:false,freshShown:false};
+
+function escHtml(s){
+ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function formatRelativeTime(iso,isEn=en,nowMs=Date.now()){
+ if(!iso)return '';
+ const ts=typeof iso==='number'?iso:Date.parse(iso);
+ if(!Number.isFinite(ts))return '';
+ const diff=Math.max(0,nowMs-ts),min=60000,hr=3600000,day=86400000;
+ if(diff<min)return isEn?'Just now':'刚刚';
+ if(diff<hr){const m=Math.floor(diff/min);return isEn?`${m}m ago`:`${m} 分钟前`;}
+ if(diff<day){const h=Math.floor(diff/hr);return isEn?`${h}h ago`:`${h} 小时前`;}
+ if(diff<2*day)return isEn?'Yesterday':'昨天';
+ const d=Math.floor(diff/day);
+ return isEn?`${d}d ago`:`${d} 天前`;
+}
+function visitorsLede(){
+ if(visitorsState.status==='fallback'){
+  return t('大方块标记城市，小点勾勒陆地。仅展示示例，不记录访问。','Large squares mark cities. Small dots map the land. This sample records no visits.');
+ }
+ return t('大方块标记城市，小点勾勒陆地。实时记录匿名城市级访问，不保存 IP。','Large squares mark cities. Small dots map the land. Live anonymous city-level stats — no IPs stored.');
+}
+function visCity(item){
+ if(!item)return '';
+ if(item.cityZh!==undefined)return en?(item.city||item.cityZh):(item.cityZh||item.city);
+ return String(item.city||'').split(' / ')[en?1:0]||String(item.city||'');
+}
+function visCountry(item){
+ if(!item)return '';
+ if(item.countryZh!==undefined)return en?(item.country||item.countryZh):(item.countryZh||item.country);
+ return String(item.country||'').split(' / ')[en?1:0]||String(item.country||'');
+}
+function hasValidCoords(spot){
+ return !!(spot&&Number.isFinite(+spot.lat)&&Number.isFinite(+spot.lon)&&Math.abs(+spot.lat)<=90&&Math.abs(+spot.lon)<=180);
+}
+function isValidVisitorsPayload(d){
+ return !!(d&&d.live===true&&Number.isFinite(d.total)&&Number.isFinite(d.today)&&Array.isArray(d.places)&&Array.isArray(d.countries)&&Array.isArray(d.recent));
+}
+function sampleVisitorsPayload(){
+ const places=visitorSamples.map(p=>{
+  const [cityZh,cityEn]=p.city.split(' / ');
+  const [countryZh,countryEn]=p.country.split(' / ');
+  const code=countryEn||p.country;
+  return {
+   key:p.key,city:cityEn||p.city,cityZh:cityZh||p.city,
+   countryCode:code,country:countryEn||p.country,countryZh:countryZh||p.country,
+   lat:p.lat,lon:p.lon,count:p.count,today:p.today,agoZh:p.agoZh,agoEn:p.agoEn
+  };
+ });
+ const countryMap=new Map();
+ for(const p of places){
+  const entry=countryMap.get(p.countryCode)||{code:p.countryCode,country:p.country,countryZh:p.countryZh,count:0,today:0,cities:0};
+  entry.count+=p.count;entry.today+=p.today;entry.cities+=1;
+  countryMap.set(p.countryCode,entry);
+ }
+ const countries=[...countryMap.values()].sort((a,b)=>b.count-a.count);
+ return {
+  live:false,recorded:false,
+  total:places.reduce((s,p)=>s+p.count,0),
+  today:places.reduce((s,p)=>s+p.today,0),
+  countries,places,
+  recent:places.map(p=>({key:p.key,city:p.city,cityZh:p.cityZh,countryCode:p.countryCode,country:p.country,countryZh:p.countryZh,agoZh:p.agoZh,agoEn:p.agoEn})),
+  you:null
+ };
+}
+function loadLiveVisitors(){
+ if(visitorsState.status==='live'||visitorsState.status==='fallback')return Promise.resolve();
+ if(visitorsState.promise)return visitorsState.promise;
+ visitorsState.status='loading';
+ let recordedInSession=false;
+ try{recordedInSession=!!sessionStorage.getItem(VISITORS_SESSION_KEY)}catch{}
+ const method=recordedInSession?'GET':'POST';
+ const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+ const timer=ctrl?setTimeout(()=>ctrl.abort(),6000):0;
+ visitorsState.promise=fetch(VISITORS_API,{
+  method,
+  mode:'cors',
+  cache:'no-store',
+  ...(ctrl?{signal:ctrl.signal}:{})
+ })
+ .then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);return res.json()})
+ .then(payload=>{
+  if(!isValidVisitorsPayload(payload))throw new Error('Invalid payload');
+  if(method==='POST'){try{sessionStorage.setItem(VISITORS_SESSION_KEY,'1')}catch{}}
+  visitorsState.status='live';
+  visitorsState.data=payload;
+ })
+ .catch(()=>{
+  visitorsState.status='fallback';
+  visitorsState.data=null;
+ })
+ .finally(()=>{
+  clearTimeout(timer);
+  visitorsState.promise=null;
+  if(route==='visitors'){
+   const lede=$('#chapter .lede');
+   if(lede)lede.textContent=visitorsLede();
+   renderGlobe();
+  }
+ });
+ return visitorsState.promise;
+}
 function renderGlobe(){
- const places=visitorSamples.map(p=>({...p,n:p.count})),sum=field=>places.reduce((s,p)=>s+p[field],0),total=sum('n');
- const countries=[...new Set(places.map(x=>x.country))].map(name=>({name,n:places.filter(x=>x.country===name).reduce((s,x)=>s+x.n,0)})).sort((a,b)=>b.n-a.n);
- const loc=s=>s.split(' / ')[en?1:0]||s;
+ if(visitorsState.status==='idle')loadLiveVisitors();
  const host=$('#atlas');
  if(!globe){
- host.innerHTML=`<figure class="vis-figure"><div class="figure-head"><span class="fig-label">Globe</span><span class="figure-rule"></span><span class="fig-status sample">Sample data</span></div><div class="vis-body"><div class="vis-stage"><canvas class="globe" tabindex="0" aria-label="Visitor globe"></canvas><ul class="tl-legend vis-legend"></ul></div><div class="vis-side"></div></div></figure><div class="vis-lists"></div><a href="#directory" class="back"></a>`;
- globe=createGlobe($('.globe'),{onPick:p=>host.choose(p?[p.key]:[])});
- globe.setPlaces(places);globe.look(30,110)
+  host.innerHTML=`<figure class="vis-figure"><div class="figure-head"><span class="fig-label">Globe</span><span class="figure-rule"></span><span class="fig-status sample">Loading…</span></div><div class="vis-body"><div class="vis-stage"><canvas class="globe" tabindex="0" aria-label="Visitor globe"></canvas><ul class="tl-legend vis-legend"></ul></div><div class="vis-side"></div></div></figure><div class="vis-lists"></div><a href="#directory" class="back"></a>`;
+  globe=createGlobe($('.globe'),{onPick:p=>host.choose(p?[p.key]:[])});
+  globe.look(30,110);
  }
- $('#atlas .fig-label').textContent=t('地球','Globe');$('#atlas .fig-status').textContent=t('示例数据','Sample data');
- $('.vis-legend').innerHTML=`<li><span class="key key-city"></span>${t('方块越大，访问越多','Larger squares mean more visits')}</li><li class="vis-hint">${t('拖动旋转','Drag to spin')}</li>`;
- const facts=[[t('今日','Today'),sum('today')],[t('国家 / 地区','Countries'),countries.length],[t('城市','Cities'),places.length]];
- $('.vis-side').innerHTML=`<div class="vis-total"><p class="vis-k">${t('累计访问','Total visits')}</p><p class="vis-num">${total}</p></div><dl class="vis-facts">${facts.map(([title,n])=>`<div><dt>${title}</dt><dd>${n}</dd></div>`).join('')}</dl><div class="vis-lens" aria-live="polite"></div>`;
- $('.vis-lists').innerHTML=`<section class="vis-panel"><h2>${t('最近访问','Recent visits')}</h2><ol class="vis-log">${places.map(x=>`<li><time>${x[en?'agoEn':'agoZh']}</time><button class="inline">${loc(x.city)} · ${loc(x.country)}</button></li>`).join('')}</ol></section><section class="vis-panel"><h2>${t('访问量排名','Top countries')}</h2><ol class="vis-top">${countries.map((x,i)=>`<li><button class="vis-country"><span class="cur">&gt;</span><span class="name">${loc(x.name)}</span><span class="bar"><span class="fill pat-${i+1}" style="width:${100*x.n/countries[0].n}%"></span></span><span class="n">${x.n}</span></button></li>`).join('')}</ol></section>`;
+ $('#atlas .fig-label').textContent=t('地球','Globe');
  $('#atlas .back').textContent=t('← 返回目录','← Index');
+ const statusEl=$('#atlas .fig-status');
+ const isLive=visitorsState.status==='live'&&!!visitorsState.data;
+ const isLoading=visitorsState.status==='loading';
+
+ if(isLoading){
+  statusEl.classList.add('sample');
+  statusEl.textContent=t('连接中…','Connecting…');
+  $('.vis-legend').innerHTML=`<li><span class="key key-city"></span>${t('方块越大，访问越多','Larger squares mean more visits')}</li><li class="vis-hint">${t('拖动旋转','Drag to spin')}</li>`;
+  const loadingFacts=[[t('今日','Today'),'—'],[t('国家 / 地区','Countries'),'—'],[t('城市','Cities'),'—']];
+  $('.vis-side').innerHTML=`<div class="vis-total"><p class="vis-k">${t('累计访问','Total visits')}</p><p class="vis-num">—</p></div><dl class="vis-facts">${loadingFacts.map(([title,n])=>`<div><dt>${title}</dt><dd>${n}</dd></div>`).join('')}</dl><div class="vis-lens" aria-live="polite"><p class="lens-kicker">${t('连接中','Connecting')}</p><p class="lens-title">${t('正在同步实时数据…','Syncing live visits…')}</p><p class="lens-meta">${t('匿名城市级统计，不保存 IP。','Anonymous city-level stats, no IPs stored.')}</p></div>`;
+  $('.vis-lists').innerHTML=`<section class="vis-panel"><h2>${t('最近访问','Recent visits')}</h2><p class="vis-empty mono">${t('正在加载…','Loading…')}</p></section><section class="vis-panel"><h2>${t('访问量排名','Top countries')}</h2><p class="vis-empty mono">${t('正在加载…','Loading…')}</p></section>`;
+  host.choose=()=>{};
+  globe.setPlaces([]);globe.setYou(null);globe.setActive(true);
+  return;
+ }
+
+ const payload=isLive?visitorsState.data:sampleVisitorsPayload();
+ statusEl.classList.toggle('sample',!isLive);
+ statusEl.textContent=isLive?t('实时','Live'):t('示例数据','Sample data');
+
+ const places=payload.places.map(p=>({...p,n:Number.isFinite(+p.count)?+p.count:0}));
+ const countries=payload.countries.map(c=>({...c,n:Number.isFinite(+c.count)?+c.count:0})).sort((a,b)=>b.n-a.n);
+ const topCountries=countries.slice(0,8);
+ const restCount=countries.slice(8).reduce((s,c)=>s+c.n,0);
+ const recentList=payload.recent.slice(0,10);
+ const you=hasValidCoords(payload.you)?payload.you:null;
+ const latestPlace=(recentList[0]&&places.find(p=>p.key===recentList[0].key))||places[0]||null;
+
+ globe.setPlaces(places);
+ globe.setYou(you);
+ if(isLive&&!visitorsState.aimed){
+  visitorsState.aimed=true;
+  if(you&&payload.recorded&&!visitorsState.pinged){
+   visitorsState.pinged=true;
+   globe.ping(you.key);
+  }else if(you){
+   globe.look(you.lat,you.lon);
+  }else if(latestPlace){
+   globe.look(latestPlace.lat,latestPlace.lon);
+  }
+ }
+
+ $('.vis-legend').innerHTML=
+  `<li><span class="key key-city"></span>${t('方块越大，访问越多','Larger squares mean more visits')}</li>`+
+  (you?`<li><span class="key key-you"></span>${t('你的位置','You')}</li>`:'')+
+  `<li class="vis-hint">${t('拖动旋转','Drag to spin')}</li>`;
+
+ const facts=[[t('今日','Today'),payload.today],[t('国家 / 地区','Countries'),countries.length],[t('城市','Cities'),places.length]];
+ $('.vis-side').innerHTML=`<div class="vis-total"><p class="vis-k">${t('累计访问','Total visits')}</p><p class="vis-num">${payload.total}</p></div><dl class="vis-facts">${facts.map(([title,n])=>`<div><dt>${title}</dt><dd>${n}</dd></div>`).join('')}</dl><div class="vis-lens" aria-live="polite"></div>`;
+
+ const showFresh=isLive&&payload.recorded&&!visitorsState.freshShown;
+ if(showFresh)visitorsState.freshShown=true;
+ const recentHtml=recentList.length
+  ?`<ol class="vis-log">${recentList.map((x,i)=>{
+   const fresh=showFresh&&i===0?' class="fresh"':'';
+   const when=x.at?formatRelativeTime(x.at,en):(x[en?'agoEn':'agoZh']||'');
+   return `<li${fresh}><time>${escHtml(when)}</time><button class="inline place">${escHtml(visCity(x))} · ${escHtml(visCountry(x))}</button></li>`;
+  }).join('')}</ol>`
+  :`<p class="vis-empty mono">${t('暂无访问记录','No visits recorded yet')}</p>`;
+
+ const maxCountry=Math.max(1,topCountries[0]?.n||1);
+ const countriesHtml=topCountries.length
+  ?`<ol class="vis-top">${topCountries.map((x,i)=>`<li><button class="vis-country"><span class="cur">&gt;</span><span class="name">${escHtml(visCountry(x))}</span><span class="bar"><span class="fill pat-${(i%5)+1}" style="width:${100*x.n/maxCountry}%"></span></span><span class="n">${x.n}</span></button></li>`).join('')}${restCount?`<li class="vis-rest"><span class="name">${t('其他地区','Other')}</span><span class="n">${restCount}</span></li>`:''}</ol>`
+  :`<p class="vis-empty mono">${t('暂无地区统计','No regions yet')}</p>`;
+
+ $('.vis-lists').innerHTML=`<section class="vis-panel"><h2>${t('最近访问','Recent visits')}</h2>${recentHtml}</section><section class="vis-panel"><h2>${t('访问量排名','Top countries')}</h2>${countriesHtml}</section>`;
+
  host.choose=(keys,focus=false,region=false)=>{
- host.selection={keys,region};
- const list=keys.length?places.filter(p=>keys.includes(p.key)):[places[0]],p=list[0];
- $('.vis-lens').innerHTML=`<p class="lens-kicker">${keys.length?t('已选择','Selected'):t('最近访问','Latest visit')}</p><p class="lens-title">${region?loc(p.country):loc(p.city)+' · '+loc(p.country)}</p><p class="lens-meta">${list.reduce((a,v)=>a+v.n,0)} ${t('次访问','visits')} · ${region?list.map(x=>loc(x.city)).join(' / '):p[en?'agoEn':'agoZh']}</p>`;
- all('.vis-country').forEach((b,i)=>b.setAttribute('aria-pressed',String(region&&countries[i].name===p.country)));
- globe.mark(keys);if(focus)globe.focus(p.lat,p.lon)
+  const k=Array.isArray(keys)?keys:[];
+  host.selection={keys:k,region};
+  const lens=$('.vis-lens');
+  if(!places.length){
+   lens.classList.remove('on');
+   lens.innerHTML=`<p class="lens-kicker">${t('尚无记录','No visits yet')}</p><p class="lens-title">${t('等待第一位访客','Waiting for the first visit')}</p><p class="lens-meta">${t('匿名城市级统计已开启。','Anonymous city-level tracking is active.')}</p>`;
+   all('.vis-country').forEach(b=>b.setAttribute('aria-pressed','false'));
+   globe.mark([]);
+   return;
+  }
+  const matched=k.length?places.filter(p=>k.includes(p.key)):[];
+  const activeSel=matched.length>0;
+  const list=activeSel?matched:[latestPlace];
+  const p=list[0];
+  const visits=list.reduce((a,v)=>a+v.n,0);
+  const unit=en?(visits===1?'visit':'visits'):'次访问';
+  const when=p.lastSeen?formatRelativeTime(p.lastSeen,en):(p[en?'agoEn':'agoZh']||'');
+  const detail=region?list.map(x=>visCity(x)).join(' / '):when;
+  lens.classList.toggle('on',activeSel);
+  lens.innerHTML=`<p class="lens-kicker">${activeSel?t('已选择','Selected'):t('最近访问','Latest visit')}</p><p class="lens-title">${escHtml(region?visCountry(p):visCity(p)+' · '+visCountry(p))}</p><p class="lens-meta">${visits} ${unit}${detail?' · '+escHtml(detail):''}</p>`;
+  all('.vis-country').forEach((b,i)=>b.setAttribute('aria-pressed',String(activeSel&&region&&topCountries[i].code===p.countryCode)));
+  globe.mark(matched.map(x=>x.key));
+  if(focus)globe.focus(p.lat,p.lon);
  };
+
  host.choose([]);globe.setActive(true);
- all('.vis-country').forEach((b,i)=>b.onclick=()=>host.choose(places.filter(p=>p.country===countries[i].name).map(p=>p.key),true,true));
- all('.vis-log button').forEach((b,i)=>b.onclick=()=>host.choose([places[i].key],true));
+ all('.vis-country').forEach((b,i)=>b.onclick=()=>host.choose(places.filter(p=>p.countryCode===topCountries[i].code).map(p=>p.key),true,true));
+ all('.vis-log button').forEach((b,i)=>b.onclick=()=>host.choose([recentList[i].key],true));
 }
 
 
