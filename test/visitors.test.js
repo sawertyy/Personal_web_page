@@ -2,10 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import {
-  BlobNotFoundError,
-  BlobPreconditionFailedError,
-} from '@vercel/blob';
+import { BlobNotFoundError } from '@vercel/blob';
 import {
   DEDUP_WINDOW_MS,
   MAX_RECENT,
@@ -66,9 +63,8 @@ function makeMemoryBlobStore(initialState = null, { throwNotFound = false } = {}
       assert.equal(options.allowOverwrite, true);
       assert.equal(options.addRandomSuffix, false);
       assert.equal(options.contentType, 'application/json');
-      if (options.ifMatch && options.ifMatch !== `"v${version}"`) {
-        throw new BlobPreconditionFailedError();
-      }
+      assert.equal(options.cacheControlMaxAge, 60);
+      assert.equal(Object.hasOwn(options, 'ifMatch'), false);
       content = String(body);
       version += 1;
       return { url: 'https://private.blob.example/visitors/state.json', etag: `"v${version}"` };
@@ -143,6 +139,34 @@ test('geo parsing: valid Vercel headers, RFC3986 decoding, and bilingual city/co
   assert.equal(hk.cityZh, '香港');
   assert.equal(hk.country, 'Hong Kong');
   assert.equal(hk.countryZh, '中国香港');
+
+  const tuenMun = parseGeoFromHeaders({
+    'x-vercel-ip-city': 'Tuen%20Mun',
+    'x-vercel-ip-country': 'HK',
+    'x-vercel-ip-latitude': '22.3916',
+    'x-vercel-ip-longitude': '113.9771',
+  });
+  assert.equal(tuenMun.key, 'hk:tuen-mun');
+  assert.equal(tuenMun.city, 'Tuen Mun');
+  assert.equal(tuenMun.cityZh, '屯门');
+  assert.equal(tuenMun.country, 'Hong Kong');
+  assert.equal(tuenMun.countryZh, '中国香港');
+
+  const shaTin = parseGeoFromHeaders({
+    'x-vercel-ip-city': 'Sha%20Tin',
+    'x-vercel-ip-country': 'HK',
+    'x-vercel-ip-latitude': '22.3871',
+    'x-vercel-ip-longitude': '114.1953',
+  });
+  assert.equal(shaTin.cityZh, '沙田');
+
+  const kowloon = parseGeoFromHeaders({
+    'x-vercel-ip-city': 'Kowloon',
+    'x-vercel-ip-country': 'HK',
+    'x-vercel-ip-latitude': '22.3167',
+    'x-vercel-ip-longitude': '114.1833',
+  });
+  assert.equal(kowloon.cityZh, '九龙');
 
   const unmapped = parseGeoFromHeaders({
     'x-vercel-ip-city': 'Reykjavik',
@@ -301,13 +325,17 @@ test('15-min dedup skips writes, prunes expired hashes, caps recent at 20, and n
   assert.equal(body2.total, 1);
   assert.equal(store.stats.putCalls, 1);
 
-  // Visit from another client records and uses ifMatch ETag
+  // Visit from another client records with expected put options and without ifMatch
   const res3 = await handlers.POST(makePost('198.51.100.7', 'Safari/18'));
   const body3 = await res3.json();
   assert.equal(body3.recorded, true);
   assert.equal(body3.total, 2);
   assert.equal(store.stats.putCalls, 2);
-  assert.equal(store.stats.lastPutOptions.ifMatch, '"v1"');
+  assert.equal(store.stats.lastPutOptions.allowOverwrite, true);
+  assert.equal(store.stats.lastPutOptions.addRandomSuffix, false);
+  assert.equal(store.stats.lastPutOptions.cacheControlMaxAge, 60);
+  assert.equal(store.stats.lastPutOptions.ifMatch, undefined);
+  assert.equal(Object.hasOwn(store.stats.lastPutOptions, 'ifMatch'), false);
 
   // After 15 minutes pass, original client can record again and expired hashes get pruned
   currentMs += DEDUP_WINDOW_MS + 1000;
@@ -391,12 +419,12 @@ test('empty GET never writes (both null and BlobNotFoundError) and invalid geo P
   assert.equal(storeNull.stats.putCalls, 0);
 });
 
-test('ETag conflict retry succeeds up to 3 retries and returns 503 when exhausted', async () => {
+test('POST writes without ifMatch, degrades gracefully to 200 on blobPut failure, and returns 500 on blobGet failure', async () => {
   const seed = {
     version: 1,
     day: '2026-12-26',
-    total: 1,
-    today: 1,
+    total: 42,
+    today: 5,
     places: {
       'cn:wuhan': {
         key: 'cn:wuhan',
@@ -407,79 +435,105 @@ test('ETag conflict retry succeeds up to 3 retries and returns 503 when exhauste
         countryZh: '中国',
         lat: 30.59,
         lon: 114.31,
-        count: 1,
-        today: 1,
+        count: 42,
+        today: 5,
         lastSeen: '2026-12-26T08:00:00.000Z',
       },
     },
-    recent: [],
+    recent: [
+      {
+        key: 'cn:wuhan',
+        city: 'Wuhan',
+        cityZh: '武汉',
+        countryCode: 'CN',
+        country: 'China',
+        countryZh: '中国',
+        at: '2026-12-26T08:00:00.000Z',
+      },
+    ],
     dedup: {},
   };
 
-  const store = makeMemoryBlobStore(seed);
-  let conflictsToInject = 2;
-  const handlers = createVisitorsHandlers({
-    blobGet: store.blobGet,
-    blobPut: async (pathname, body, options) => {
-      if (conflictsToInject > 0) {
-        conflictsToInject -= 1;
-        store.mutateExternally((s) => ({ ...s, total: s.total + 1, today: s.today + 1 }));
-        throw new BlobPreconditionFailedError();
-      }
-      return store.blobPut(pathname, body, options);
+  // Case A: blobGet returns an edge/compressed ETag, blobPut receives expected options without ifMatch
+  let capturedPutOptions = null;
+  const writeOkHandlers = createVisitorsHandlers({
+    blobGet: async () => ({
+      statusCode: 200,
+      stream: makeStream(seed),
+      blob: { etag: 'W/"compressed-edge-etag"', pathname: STATE_BLOB_PATH },
+    }),
+    blobPut: async (_pathname, _body, options) => {
+      capturedPutOptions = options;
+      return { url: 'https://private.blob.example/visitors/state.json', etag: '"v2"' };
     },
     now: () => new Date('2026-12-26T10:00:00.000Z'),
-    isPreconditionFailed: (err) =>
-      err instanceof BlobPreconditionFailedError || err?.name === 'BlobPreconditionFailedError',
   });
 
-  const req = new Request('https://personal-web-page-visitors.vercel.app/api/visitors', {
-    method: 'POST',
-    headers: {
-      origin: 'https://sawertyy.github.io',
-      'x-forwarded-for': '198.51.100.99',
-      'user-agent': 'TestAgent/1',
-      'x-vercel-ip-city': 'Beijing',
-      'x-vercel-ip-country': 'CN',
-      'x-vercel-ip-latitude': '39.9042',
-      'x-vercel-ip-longitude': '116.4074',
-    },
-  });
-
-  const res = await handlers.POST(req);
-  const body = await res.json();
-  assert.equal(res.status, 200);
-  assert.equal(body.recorded, true);
-  // Initial 1 + 2 concurrent external increments + 1 our visit = 4
-  assert.equal(body.total, 4);
-  assert.equal(store.stats.getCalls, 3);
-  assert.equal(store.stats.putCalls, 1);
-
-  // Exhausted retries -> 503 with CORS headers
-  const alwaysConflictHandlers = createVisitorsHandlers({
-    blobGet: store.blobGet,
-    blobPut: async () => {
-      throw new BlobPreconditionFailedError();
-    },
-    now: () => new Date('2026-12-26T10:05:00.000Z'),
-    isPreconditionFailed: (err) => err instanceof BlobPreconditionFailedError,
-  });
-  const res503 = await alwaysConflictHandlers.POST(
+  const makePostReq = (ip = '198.51.100.99') =>
     new Request('https://personal-web-page-visitors.vercel.app/api/visitors', {
       method: 'POST',
       headers: {
         origin: 'https://sawertyy.github.io',
-        'x-forwarded-for': '203.0.113.88',
-        'x-vercel-ip-city': 'Tokyo',
-        'x-vercel-ip-country': 'JP',
-        'x-vercel-ip-latitude': '35.68',
-        'x-vercel-ip-longitude': '139.76',
+        'x-forwarded-for': ip,
+        'user-agent': 'TestAgent/1',
+        'x-vercel-ip-city': 'Beijing',
+        'x-vercel-ip-country': 'CN',
+        'x-vercel-ip-latitude': '39.9042',
+        'x-vercel-ip-longitude': '116.4074',
       },
-    }),
-  );
-  assert.equal(res503.status, 503);
-  assert.equal(res503.headers.get('Access-Control-Allow-Origin'), 'https://sawertyy.github.io');
-  assert.equal(res503.headers.get('Cache-Control'), 'no-store');
+    });
+
+  const okRes = await writeOkHandlers.POST(makePostReq());
+  const okBody = await okRes.json();
+  assert.equal(okRes.status, 200);
+  assert.equal(okBody.live, true);
+  assert.equal(okBody.recorded, true);
+  assert.equal(okBody.total, 43);
+  assert.deepEqual(capturedPutOptions, {
+    access: 'private',
+    allowOverwrite: true,
+    addRandomSuffix: false,
+    contentType: 'application/json',
+    cacheControlMaxAge: 60,
+  });
+  assert.equal(Object.hasOwn(capturedPutOptions, 'ifMatch'), false);
+
+  // Case B: blobGet succeeds, blobPut throws -> graceful degradation to 200 with existing live state (recorded: false)
+  const store = makeMemoryBlobStore(seed);
+  const writeFailHandlers = createVisitorsHandlers({
+    blobGet: store.blobGet,
+    blobPut: async () => {
+      throw new Error('Transient blob write error');
+    },
+    now: () => new Date('2026-12-26T10:05:00.000Z'),
+  });
+  const degradedRes = await writeFailHandlers.POST(makePostReq('203.0.113.88'));
+  const degradedBody = await degradedRes.json();
+  assert.equal(degradedRes.status, 200);
+  assert.equal(degradedRes.headers.get('Access-Control-Allow-Origin'), 'https://sawertyy.github.io');
+  assert.equal(degradedRes.headers.get('Cache-Control'), 'no-store');
+  assert.equal(degradedBody.live, true);
+  assert.equal(degradedBody.recorded, false);
+  assert.equal(degradedBody.total, 42);
+  assert.equal(degradedBody.today, 5);
+  assert.equal(degradedBody.places.length, 1);
+  assert.equal(degradedBody.places[0].key, 'cn:wuhan');
+  assert.equal(degradedBody.you?.key, 'cn:beijing');
+
+  // Case C: blobGet itself fails -> HTTP 500 with CORS headers
+  const readFailHandlers = createVisitorsHandlers({
+    blobGet: async () => {
+      throw new Error('Blob read unavailable');
+    },
+    blobPut: store.blobPut,
+    now: () => new Date('2026-12-26T10:10:00.000Z'),
+  });
+  const res500 = await readFailHandlers.POST(makePostReq('203.0.113.77'));
+  const body500 = await res500.json();
+  assert.equal(res500.status, 500);
+  assert.equal(res500.headers.get('Access-Control-Allow-Origin'), 'https://sawertyy.github.io');
+  assert.equal(res500.headers.get('Cache-Control'), 'no-store');
+  assert.equal(body500.live, false);
 });
 
 test('CORS headers allow configured origins and localhost, and reject others', async () => {
@@ -781,10 +835,75 @@ test('frontend visitors integration: uses GET when sessionStorage flag is set an
   assert.equal(els['.vis-lens'].innerHTML.includes('Waiting for the first visit'), true);
 });
 
-test('frontend visitors integration: falls back cleanly to sample data on API error', async () => {
+test('frontend visitors integration: falls back to GET once when initial POST fails before using sample data', async () => {
+  const fetchCalls = [];
+  const livePayload = {
+    live: true,
+    recorded: false,
+    day: '2026-12-26',
+    total: 42,
+    today: 3,
+    countries: [{ code: 'HK', country: 'Hong Kong', countryZh: '中国香港', count: 42, today: 3, cities: 1 }],
+    places: [
+      {
+        key: 'hk:tuen-mun',
+        city: 'Tuen Mun',
+        cityZh: '屯门',
+        countryCode: 'HK',
+        country: 'Hong Kong',
+        countryZh: '中国香港',
+        lat: 22.39,
+        lon: 113.98,
+        count: 42,
+        today: 3,
+        lastSeen: new Date().toISOString(),
+      },
+    ],
+    recent: [
+      {
+        key: 'hk:tuen-mun',
+        city: 'Tuen Mun',
+        cityZh: '屯门',
+        countryCode: 'HK',
+        country: 'Hong Kong',
+        countryZh: '中国香港',
+        at: new Date().toISOString(),
+      },
+    ],
+    you: null,
+  };
+
   const { sandbox, els, sessionMap } = createFrontendHarness({
     enInitial: false,
-    fetchImpl: async () => {
+    fetchImpl: async (url, init) => {
+      fetchCalls.push({ url, method: init.method });
+      if (init.method === 'POST') {
+        return new Response(JSON.stringify({ live: false, error: 'Visitor storage busy' }), { status: 503 });
+      }
+      return new Response(JSON.stringify(livePayload), { status: 200 });
+    },
+  });
+
+  sandbox.renderGlobe();
+  await vm.runInContext('visitorsState.promise', sandbox);
+
+  assert.deepEqual(
+    fetchCalls.map((c) => c.method),
+    ['POST', 'GET'],
+  );
+  assert.equal(sessionMap.get('visitors_recorded_v1'), undefined);
+  assert.equal(els['#atlas .fig-status'].classList.contains('sample'), false);
+  assert.equal(els['#atlas .fig-status'].textContent, '实时');
+  assert.equal(els['.vis-side'].innerHTML.includes('42'), true);
+  assert.equal(els['.vis-side'].innerHTML.includes('118'), false);
+});
+
+test('frontend visitors integration: falls back cleanly to sample data when both POST and fallback GET fail', async () => {
+  const fetchCalls = [];
+  const { sandbox, els, sessionMap } = createFrontendHarness({
+    enInitial: false,
+    fetchImpl: async (url, init) => {
+      fetchCalls.push({ url, method: init.method });
       throw new Error('Network down');
     },
   });
@@ -792,6 +911,10 @@ test('frontend visitors integration: falls back cleanly to sample data on API er
   sandbox.renderGlobe();
   await vm.runInContext('visitorsState.promise', sandbox);
 
+  assert.deepEqual(
+    fetchCalls.map((c) => c.method),
+    ['POST', 'GET'],
+  );
   assert.equal(sessionMap.get('visitors_recorded_v1'), undefined);
   assert.equal(els['#atlas .fig-status'].classList.contains('sample'), true);
   assert.equal(els['#atlas .fig-status'].textContent, '示例数据');

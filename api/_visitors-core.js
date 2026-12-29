@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 export const STATE_BLOB_PATH = 'visitors/state.json';
 export const DEDUP_WINDOW_MS = 15 * 60 * 1000;
 export const MAX_RECENT = 20;
-export const MAX_CONFLICT_RETRIES = 3;
 
 const DEFAULT_HASH_SALT = 'personal-web-page-visitors-v1';
 
@@ -80,6 +79,32 @@ const CITY_ZH_MAP = {
   xiangyang: '襄阳',
   // Hong Kong, Macao, Taiwan
   'hong kong': '香港',
+  'tuen mun': '屯门',
+  'sha tin': '沙田',
+  shatin: '沙田',
+  kowloon: '九龙',
+  'tsuen wan': '荃湾',
+  'yuen long': '元朗',
+  'tai po': '大埔',
+  'kwun tong': '观塘',
+  central: '中环',
+  'wan chai': '湾仔',
+  'causeway bay': '铜锣湾',
+  'tsim sha tsui': '尖沙咀',
+  'mong kok': '旺角',
+  'sham shui po': '深水埗',
+  'sai kung': '西贡',
+  'kwai chung': '葵涌',
+  'tsing yi': '青衣',
+  'tseung kwan o': '将军澳',
+  fanling: '粉岭',
+  'sheung shui': '上水',
+  'tung chung': '东涌',
+  'ma on shan': '马鞍山',
+  'tin shui wai': '天水围',
+  'quarry bay': '鲗鱼涌',
+  'north point': '北角',
+  'hung hom': '红磡',
   macau: '澳门',
   macao: '澳门',
   taipei: '台北',
@@ -661,9 +686,7 @@ export function createVisitorsHandlers({
   blobPut,
   now = () => new Date(),
   salt = DEFAULT_HASH_SALT,
-  isPreconditionFailed = (err) => err?.name === 'BlobPreconditionFailedError',
   isNotFound = (err) => err?.name === 'BlobNotFoundError' || err?.status === 404,
-  maxRetries = MAX_CONFLICT_RETRIES,
   dedupWindowMs = DEDUP_WINDOW_MS,
 } = {}) {
   async function readState() {
@@ -675,21 +698,20 @@ export function createVisitorsHandlers({
       });
     } catch (err) {
       if (isNotFound(err)) {
-        return { rawState: null, etag: null };
+        return { rawState: null };
       }
       throw err;
     }
 
     if (!result || result.statusCode === 304 || !result.stream) {
-      return { rawState: null, etag: result?.blob?.etag || null };
+      return { rawState: null };
     }
 
     const text = await readStreamText(result.stream);
-    const etag = result.blob?.etag || null;
     try {
-      return { rawState: JSON.parse(text), etag };
+      return { rawState: JSON.parse(text) };
     } catch {
-      return { rawState: null, etag };
+      return { rawState: null };
     }
   }
 
@@ -726,70 +748,62 @@ export function createVisitorsHandlers({
     const corsHeaders = buildCorsHeaders(origin);
     const geo = parseGeoFromHeaders(request?.headers);
 
+    let rawState;
     try {
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        const { rawState, etag } = await readState();
-        const nowDate = now();
-        const currentDay = getShanghaiDay(nowDate);
-
-        if (!geo) {
-          const payload = buildPublicPayload(rawState, {
-            recorded: false,
-            you: null,
-            currentDay,
-          });
-          return jsonResponse(payload, 200, corsHeaders);
-        }
-
-        const clientHash = computeClientHash(request?.headers, geo.key, salt);
-        const { state: nextState, recorded } = applyVisit(rawState, geo, clientHash, nowDate, {
-          windowMs: dedupWindowMs,
-        });
-
-        if (!recorded) {
-          const payload = buildPublicPayload(nextState, {
-            recorded: false,
-            you: geo,
-            currentDay,
-          });
-          return jsonResponse(payload, 200, corsHeaders);
-        }
-
-        const putOptions = {
-          access: 'private',
-          allowOverwrite: true,
-          addRandomSuffix: false,
-          contentType: 'application/json',
-        };
-        if (etag) {
-          putOptions.ifMatch = etag;
-        }
-
-        try {
-          await blobPut(STATE_BLOB_PATH, JSON.stringify(nextState), putOptions);
-          const payload = buildPublicPayload(nextState, {
-            recorded: true,
-            you: geo,
-            currentDay,
-          });
-          return jsonResponse(payload, 200, corsHeaders);
-        } catch (err) {
-          if (isPreconditionFailed(err) && attempt < maxRetries) {
-            continue;
-          }
-          throw err;
-        }
-      }
-
-      return jsonResponse({ live: false, error: 'Visitor storage busy' }, 503, corsHeaders);
+      ({ rawState } = await readState());
     } catch (err) {
-      const status = isPreconditionFailed(err) ? 503 : 500;
-      console.error('POST /api/visitors failed:', err?.message || err);
-      return jsonResponse(
-        { live: false, error: status === 503 ? 'Visitor storage busy' : 'Failed to record visit' },
-        status,
-        corsHeaders,
-      );
+      console.error('POST /api/visitors read failed:', err?.message || err);
+      return jsonResponse({ live: false, error: 'Failed to load visitor stats' }, 500, corsHeaders);
+    }
+
+    const nowDate = now();
+    const currentDay = getShanghaiDay(nowDate);
+
+    if (!geo) {
+      const payload = buildPublicPayload(rawState, {
+        recorded: false,
+        you: null,
+        currentDay,
+      });
+      return jsonResponse(payload, 200, corsHeaders);
+    }
+
+    const clientHash = computeClientHash(request?.headers, geo.key, salt);
+    const { state: nextState, recorded } = applyVisit(rawState, geo, clientHash, nowDate, {
+      windowMs: dedupWindowMs,
+    });
+
+    if (!recorded) {
+      const payload = buildPublicPayload(nextState, {
+        recorded: false,
+        you: geo,
+        currentDay,
+      });
+      return jsonResponse(payload, 200, corsHeaders);
+    }
+
+    try {
+      await blobPut(STATE_BLOB_PATH, JSON.stringify(nextState), {
+        access: 'private',
+        allowOverwrite: true,
+        addRandomSuffix: false,
+        contentType: 'application/json',
+        cacheControlMaxAge: 60,
+      });
+      const payload = buildPublicPayload(nextState, {
+        recorded: true,
+        you: geo,
+        currentDay,
+      });
+      return jsonResponse(payload, 200, corsHeaders);
+    } catch (err) {
+      console.error('POST /api/visitors write failed:', err?.message || err);
+      const payload = buildPublicPayload(rawState, {
+        recorded: false,
+        you: geo,
+        currentDay,
+      });
+      return jsonResponse(payload, 200, corsHeaders);
     }
   }
 
