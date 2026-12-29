@@ -218,18 +218,32 @@ function loadLiveVisitors(){
  let recordedInSession=false;
  try{recordedInSession=!!sessionStorage.getItem(VISITORS_SESSION_KEY)}catch{}
  const method=recordedInSession?'GET':'POST';
- const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
- const timer=ctrl?setTimeout(()=>ctrl.abort(),6000):0;
- visitorsState.promise=fetch(VISITORS_API,{
-  method,
-  mode:'cors',
-  cache:'no-store',
-  ...(ctrl?{signal:ctrl.signal}:{})
- })
- .then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);return res.json()})
+ const request=reqMethod=>{
+  const ctrl=typeof AbortController!=='undefined'?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),6000):0;
+  return fetch(VISITORS_API,{
+   method:reqMethod,
+   mode:'cors',
+   cache:'no-store',
+   ...(ctrl?{signal:ctrl.signal}:{})
+  })
+  .then(res=>{if(!res.ok)throw new Error('HTTP '+res.status);return res.json()})
+  .then(payload=>{
+   if(!isValidVisitorsPayload(payload))throw new Error('Invalid payload');
+   return payload;
+  })
+  .finally(()=>clearTimeout(timer));
+ };
+ const attempt=method==='POST'
+  ?request('POST')
+   .then(payload=>{
+    try{sessionStorage.setItem(VISITORS_SESSION_KEY,'1')}catch{}
+    return payload;
+   })
+   .catch(()=>request('GET'))
+  :request('GET');
+ visitorsState.promise=attempt
  .then(payload=>{
-  if(!isValidVisitorsPayload(payload))throw new Error('Invalid payload');
-  if(method==='POST'){try{sessionStorage.setItem(VISITORS_SESSION_KEY,'1')}catch{}}
   visitorsState.status='live';
   visitorsState.data=payload;
  })
@@ -238,7 +252,6 @@ function loadLiveVisitors(){
   visitorsState.data=null;
  })
  .finally(()=>{
-  clearTimeout(timer);
   visitorsState.promise=null;
   if(route==='visitors'){
    const lede=$('#chapter .lede');
